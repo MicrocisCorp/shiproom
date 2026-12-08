@@ -37,7 +37,7 @@ Open a project, choose a provider, and tell your Project Lead what you want to b
 
 ## Run the demo
 
-Use Node.js 22.12 or newer in the 22.x line and pnpm 11.0.8. From the repository root, run:
+Use Node.js 22.22 or newer in the 22.x line and pnpm 11.0.8. From the repository root, run:
 
 ```sh
 pnpm install --frozen-lockfile
