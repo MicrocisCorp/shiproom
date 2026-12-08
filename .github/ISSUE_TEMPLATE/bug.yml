@@ -1,0 +1,20 @@
+name: Bug report
+description: Report a reproducible problem in the source edition.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For vulnerabilities, use the private reporting link on the issue chooser.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the OS, Shiproom commit or version, provider or demo project, and steps using synthetic data.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected and observed behaviour
+    validations:
+      required: true
