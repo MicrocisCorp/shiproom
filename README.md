@@ -1,10 +1,9 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/wordmark-dark.svg">
-    <img src=".github/readme/wordmark-light.svg" width="480" alt="Shiproom">
+    <img src=".github/readme/wordmark-light.svg" width="480" alt="Shiproom — Ship with Confidence">
   </picture>
 </p>
-<p align="center">Ship with Confidence</p>
 
 <p align="center">
   <a href="https://github.com/MicrocisCorp/shiproom/graphs/contributors"><img src=".github/readme/badge-contributors.svg" alt="contributors: 1"></a>
