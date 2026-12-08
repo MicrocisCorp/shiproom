@@ -20,7 +20,7 @@ function scrollTo(id: string) {
 export function Pulse() {
   const { mission: m } = useStore();
   return (
-    <aside className="rail pulse !gap-0 !px-5 !py-4">
+    <aside id="team-pulse" aria-label="Team overview" className="rail pulse !gap-0 !px-5 !py-4">
       <DeadlineCard />
       <NeedsYou />
       <Caught />

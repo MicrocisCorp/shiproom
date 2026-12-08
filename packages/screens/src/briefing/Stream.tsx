@@ -246,7 +246,7 @@ function buildEntries(m: MissionState, scripted: boolean, go: (v: "plan" | "chan
   return out.map((e, i) => ({ e, i })).sort((a, b) => (a.e.seq && b.e.seq ? a.e.seq - b.e.seq : a.e.at - b.e.at || a.i - b.i)).map((x) => x.e);
 }
 
-export function Briefing() {
+export function Briefing({ showRail }: { showRail: boolean }) {
   const { mission: m, dispatch, toast } = useStore();
   const { state } = useStore();
   const [railWidth, setRailWidth] = usePaneWidth("rail", RAIL);
@@ -297,7 +297,7 @@ export function Briefing() {
 
   let lastDay: string | null = null;
   return (
-    <div className={state.runsTeam ? "briefing" : "briefing alone"} style={{ "--rail-w": `${railWidth}px` } as CSSProperties}>
+    <div className={showRail ? "briefing" : "briefing alone"} style={{ "--rail-w": `${railWidth}px` } as CSSProperties}>
       <section className="feed-col relative" ref={sectionRef}>
         <div className="feed" ref={scroller} onScroll={() => { if (atBottom()) setUnread(0); }}>
           <ProseOpener value={opener}>
@@ -359,7 +359,7 @@ export function Briefing() {
           onSend={send} />
       </section>
       {/* The rail is the team's standing: what needs the owner, what was caught, the milestone. One agent has none. */}
-      {state.runsTeam && <>
+      {showRail && <>
         <PaneEdge side="right" width={railWidth} size={RAIL} onWidth={setRailWidth} label="Team rail width" style={{ right: `calc(${railWidth}px - 4px)` }} />
         <Pulse />
       </>}

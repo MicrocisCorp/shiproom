@@ -3,7 +3,7 @@ import { UpgradePrompt } from "./settings/Subscription";
 import { ConnectCli } from "./settings/ConnectCli";
 import type { MissionState } from "@shiproom/protocol";
 import { useState, useEffect, type CSSProperties, type ReactNode } from "react";
-import { Users, Trash2, RotateCcw, Plug, Info, Zap, Cpu, SlidersHorizontal, Shield, Mic, CalendarCheck, Check, ClipboardCheck, OctagonAlert, PencilRuler, TriangleAlert, ChevronLeft, ChevronRight, CircleDot, ClipboardPen, MessageCircle, MessageCircleQuestion, Pause, Play, Plus, Settings as SettingsIcon, Phone, CalendarClock, FolderGit2, PanelLeft, Hand } from "lucide-react";
+import { Users, Trash2, RotateCcw, Plug, Info, Zap, Cpu, SlidersHorizontal, Shield, Mic, CalendarCheck, Check, ClipboardCheck, OctagonAlert, PencilRuler, TriangleAlert, ChevronLeft, ChevronRight, CircleDot, ClipboardPen, MessageCircle, MessageCircleQuestion, Pause, Play, Plus, Settings as SettingsIcon, Phone, CalendarClock, FolderGit2, PanelLeft, PanelRight, Hand } from "lucide-react";
 import type { View } from "@shiproom/protocol";
 import { useStore, type ToastKind } from "./state/store";
 import { talking, talkingWord } from "./parts/standing";
@@ -65,6 +65,7 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
   const at = view === "settings" || shown.some((t) => t.id === view) ? view : "briefing";
   const [feedback, setFeedback] = useState(false);
   const [sideOpen, setSideOpen] = usePaneOpen("projects");
+  const [railOpen, setRailOpen] = usePaneOpen("rail");
   const [sideWidth, setSideWidth] = usePaneWidth("projects", PROJECTS);
 
   useEffect(() => {
@@ -210,6 +211,14 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
                   </button>
                 </div>
               )}
+              {at === "briefing" && state.runsTeam && (
+                <button className="btn" aria-controls="team-pulse" aria-expanded={railOpen}
+                  aria-label={railOpen ? "Close team overview" : "Open team overview"}
+                  title={railOpen ? "Close team overview" : "Open team overview"}
+                  onClick={() => setRailOpen(open => !open)}>
+                  <PanelRight size={16} />
+                </button>
+              )}
             </div>
             <nav className="tabs" role="tablist">
               {shown.map((t, i) => (
@@ -225,7 +234,7 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
               ))}
             </nav>
             <div className={at === "briefing" ? "content briefing-viewport" : "content"}>
-              {at === "briefing" && <Briefing />}
+              {at === "briefing" && <Briefing showRail={state.runsTeam && railOpen} />}
               {at === "agents" && <Agents />}
               {at === "changes" && <Changes />}
               {at === "plan" && <Plan key={mission.meta.id} />}

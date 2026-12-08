@@ -1,10 +1,9 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/wordmark-dark.svg">
-    <img src=".github/readme/wordmark-light.svg" width="480" alt="Shiproom">
+    <img src=".github/readme/wordmark-light.svg" width="480" alt="Shiproom — Ship with Confidence">
   </picture>
 </p>
-<p align="center"><strong>Ship with Confidence</strong></p>
 
 <p align="center">
   <a href="https://github.com/MicrocisCorp/shiproom/graphs/contributors"><img src=".github/readme/badge-contributors.svg" alt="contributors: 1"></a>
@@ -24,7 +23,13 @@
   <a href="https://github.com/MicrocisCorp/shiproom/issues/new"><strong>Bug reports</strong></a>
 </p>
 
-[![A scripted Shiproom review showing the checks that passed and the one change still blocking a merge.](.github/readme/demo-review.png)](#run-the-demo)
+### Watch a decision from proposal to approval
+
+In this 18-second scripted walkthrough, a reading app needs to work on a plane. Compare local storage options, see what offline playback costs in engineering time, and follow the approved choice into the project history.
+
+[![Shiproom walkthrough comparing offline lesson storage, approving SQLite, and recording the decision](.github/readme/offline-lessons.gif)](https://raw.githubusercontent.com/MicrocisCorp/shiproom/main/.github/readme/offline-lessons.mp4)
+
+[Watch the full-resolution video](https://raw.githubusercontent.com/MicrocisCorp/shiproom/main/.github/readme/offline-lessons.mp4)
 
 ## Why Shiproom?
 
