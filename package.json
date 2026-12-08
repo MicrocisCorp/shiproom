@@ -6,7 +6,7 @@
   "type": "module",
   "packageManager": "pnpm@11.0.8",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "dev": "pnpm --filter @shiproom/desktop dev",
@@ -17,9 +17,14 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "guard": "node tools/guard/guard.mjs",
-    "check": "pnpm guard && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm guard && pnpm typecheck && pnpm test && pnpm build",
+    "test:providers": "vitest run packages/providers -t \"provider compatibility\"",
+    "preview:role": "tsx tools/contributors/role.ts",
+    "preview:scenario": "tsx tools/contributors/scenario.ts",
+    "test:e2e": "pnpm build && node apps/desktop/scripts/check-demo.cjs"
   },
   "devDependencies": {
+    "tsx": "^4.23.15",
     "typescript": "catalog:",
     "vitest": "^4.0.0"
   }

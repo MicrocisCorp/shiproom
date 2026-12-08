@@ -37,3 +37,6 @@ jobs:
       - name: Check Windows provider installation logic
         if: runner.os == 'Windows'
         run: pnpm exec vitest run apps/desktop/host/install.test.ts packages/providers/src/codex/codex.test.ts
+      - name: Exercise the built desktop demo
+        if: runner.os == 'macOS'
+        run: node apps/desktop/scripts/check-demo.cjs
