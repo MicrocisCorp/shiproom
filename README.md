@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/wordmark-dark.svg">
-    <img src=".github/readme/wordmark-light.svg" width="556" alt="Shiproom — Ship with Confidence">
+    <img src=".github/readme/wordmark-light.svg" width="506" alt="Shiproom — Ship with Confidence">
   </picture>
 </p>
 
