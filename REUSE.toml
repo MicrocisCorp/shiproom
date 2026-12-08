@@ -1,0 +1,15 @@
+# Who owns each file and which licence it carries, in one place (https://reuse.software/spec-3.3/).
+# When several entries match a file, the last one wins.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Microcis LLC <https://www.microcis.net>"
+SPDX-License-Identifier = "LicenseRef-Shiproom-Source-Available-1.1"
+
+[[annotations]]
+path = "apps/desktop/public/licenses/Patrick-Hand.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "2010-2012 Patrick Wagesreiter"
+SPDX-License-Identifier = "OFL-1.1"

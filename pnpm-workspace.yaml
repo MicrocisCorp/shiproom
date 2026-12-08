@@ -1,0 +1,16 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  esbuild: true
+
+# Versions that several packages share are stated once, here, and used as "catalog:" in each package.json.
+catalog:
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  lucide-react: ^1.82.0
+  tailwindcss: ^4.3.5
+  typescript: ^7.0.2
+  "@types/react": ^19.3.3
+  "@types/react-dom": ^19.3.0

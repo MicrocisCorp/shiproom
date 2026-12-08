@@ -1,0 +1,153 @@
+/*
+  The tokens: the one place a colour, a font, a radius or a shadow is decided. Everything else refers to
+  these by name, as a CSS variable (var(--ds-fg-2)) or as a Tailwind class (text-fg-2), so a change of
+  theme is a change to this file and to nothing else.
+*/
+:root {
+  color-scheme: light dark;
+  /* Light: warm ivory paper, soft sage surfaces, deep green-grey ink. Every text colour below reads at
+     4.5:1 or better on every surface, the sidebar included. */
+  --ds-bg: #f8f8f2;
+  --ds-surface: #fefefb;
+  --ds-surface-2: #eff2e9;
+  --ds-surface-3: #e2e8da;
+  --ds-line: rgba(45, 60, 38, 0.1);
+  --ds-line-strong: rgba(45, 60, 38, 0.17);
+  --ds-fg: #1b231a;
+  --ds-fg-2: #465242;
+  --ds-fg-3: #5a6655;
+
+  /* Accent is what can be acted on; the four status colours say how things stand. Each has a soft tint for fills.
+     Pine for the accent and leaf green for "fine" are kept apart in hue and in depth. */
+  --ds-on-action: #fff;
+  --ds-accent: #2b6a5c;   --ds-accent-soft: rgba(43, 106, 92, 0.1);
+  --ds-ok: #1d7534;       --ds-ok-soft: rgba(29, 117, 52, 0.11);
+  --ds-warn: #8a5000;     --ds-warn-soft: rgba(217, 154, 28, 0.18);
+  --ds-risk: #b52f25;     --ds-risk-soft: rgba(181, 47, 37, 0.09);
+  --ds-review: #6a4dbf;   --ds-review-soft: rgba(106, 77, 191, 0.1);
+
+  /* Role hues: identity at a glance, never decoration */
+  --ds-role-pm: #37558b;
+  --ds-role-lead: #47577b;
+  --ds-role-eng: #365975;
+  --ds-role-arch: #53487c;
+  --ds-role-sec: #514e68;
+  --ds-role-ux: #704766;
+  --ds-role-ui: #67477d;
+  --ds-role-product: #604b63;
+  --ds-role-a11y: #434d80;
+  --ds-role-perf: #47576b;
+  --ds-role-other: #4e5360;
+  --ds-role-data: #455b77;
+  --ds-role-devops: #4e526f;
+  --ds-role-docs: #595065;
+
+  /* The vendors' own marks */
+  --ds-vendor-claude: #d97757;
+  --ds-vendor-codex: #2a9d8f;
+  --ds-vendor-gemini: #4a7bf7;
+
+  /* Terminals: paper in the light theme, near-black in the dark one */
+  --ds-term-bg: #f4f5ee;
+  --ds-term-fg: #26301f;
+
+  /* Shared desktop reading scale. Keep supporting text compact and give prose more leading. */
+  --ds-type-caption: 11.5px;
+  --ds-type-label: 12px;
+  --ds-type-body: 12.5px;
+  --ds-type-title: 14px;
+  --ds-role-wash: 8%;
+  /* Type, shape and elevation */
+  /* Digits come from the numerals face (see numerals.css); everything else is DM Sans. */
+  --ds-font: "Shiproom Numerals", "DM Sans Variable", -apple-system, system-ui, sans-serif;
+  --ds-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --ds-radius: 12px;
+  --ds-sidebar: color-mix(in srgb, #d9e2cf 72%, transparent);
+  --ds-shadow: 0 1px 2px rgba(38, 50, 32, 0.05), 0 4px 16px rgba(38, 50, 32, 0.05);
+  --ds-shadow-lg: 0 12px 48px rgba(38, 50, 32, 0.2), 0 2px 8px rgba(38, 50, 32, 0.07);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ds-bg: #111113;
+    --ds-surface: #18181b;
+    --ds-surface-2: #1f1f23;
+    --ds-surface-3: #2a2a30;
+    --ds-line: rgba(255, 255, 255, 0.07);
+    --ds-line-strong: rgba(255, 255, 255, 0.12);
+    --ds-fg: #f4f4f5;
+    --ds-fg-2: #a1a1aa;
+    --ds-fg-3: #90909b;
+
+    /* The light theme's pine, lifted to read on near-black: 5:1 as text on the background, and white text on it
+       reads better than it did on the blue this replaces. */
+    --ds-on-action: #101413;
+    --ds-accent: #3b917e;   --ds-accent-soft: rgba(59, 145, 126, 0.16);
+    --ds-ok: #3ccf7e;       --ds-ok-soft: rgba(60, 207, 126, 0.12);
+    --ds-warn: #f5b13d;     --ds-warn-soft: rgba(245, 177, 61, 0.13);
+    --ds-risk: #f26b6b;     --ds-risk-soft: rgba(242, 107, 107, 0.12);
+    --ds-review: #a28bff;   --ds-review-soft: rgba(162, 139, 255, 0.13);
+
+    --ds-role-pm: #adc5f2;
+    --ds-role-lead: #b2c1e3;
+    --ds-role-eng: #a5c4de;
+    --ds-role-arch: #c4b5ea;
+    --ds-role-sec: #c1bdd4;
+    --ds-role-ux: #dab6d2;
+    --ds-role-ui: #d0b6e2;
+    --ds-role-product: #d0bcd2;
+    --ds-role-a11y: #b4bce5;
+    --ds-role-perf: #b5c3d4;
+    --ds-role-other: #bdc3ce;
+    --ds-role-data: #aec3df;
+    --ds-role-devops: #bbc0dc;
+    --ds-role-docs: #c9bfd4;
+
+    --ds-role-wash: 9%;
+    --ds-term-bg: #121215;
+    --ds-term-fg: #d6d6dc;
+    --ds-sidebar: color-mix(in srgb, var(--ds-surface) 70%, transparent);
+    --ds-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --ds-shadow-lg: 0 18px 60px rgba(0, 0, 0, 0.55);
+  }
+}
+
+@theme inline {
+  --font-sans: var(--ds-font);
+  --font-mono: var(--ds-mono);
+
+  --color-bg: var(--ds-bg);
+  --color-surface: var(--ds-surface);
+  --color-surface-2: var(--ds-surface-2);
+  --color-surface-3: var(--ds-surface-3);
+  --color-line: var(--ds-line);
+  --color-line-strong: var(--ds-line-strong);
+  --color-fg: var(--ds-fg);
+  --color-fg-2: var(--ds-fg-2);
+  --color-fg-3: var(--ds-fg-3);
+  --color-accent: var(--ds-accent);
+  --color-accent-soft: var(--ds-accent-soft);
+  --color-ok: var(--ds-ok);
+  --color-ok-soft: var(--ds-ok-soft);
+  --color-warn: var(--ds-warn);
+  --color-warn-soft: var(--ds-warn-soft);
+  --color-risk: var(--ds-risk);
+  --color-risk-soft: var(--ds-risk-soft);
+  --color-review: var(--ds-review);
+  --color-review-soft: var(--ds-review-soft);
+
+  /* Utility and component typography share the same scale. */
+  --text-2xs: var(--ds-type-caption);
+  --text-2xs--line-height: 16px;
+  --text-xs: var(--ds-type-label);
+  --text-xs--line-height: 18px;
+  --text-sm: var(--ds-type-body);
+  --text-sm--line-height: 19px;
+  --text-base: 14px;
+  --text-base--line-height: 21px;
+
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}

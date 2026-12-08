@@ -1,0 +1,13 @@
+/* The list editor: rows edited in place, reordered, deleted and added. */
+.list-editor { display: flex; flex-direction: column; border: 1px solid var(--ds-line-strong); border-radius: 10px; overflow: hidden; background: var(--ds-surface); }
+.le-row { display: flex; align-items: flex-start; gap: 8px; padding: 4px 6px 4px 12px; border-bottom: 1px solid var(--ds-line); }
+.le-row:last-child { border-bottom: 0; }
+.le-n { width: 16px; color: var(--ds-fg-3); font-size: 12.5px; font-variant-numeric: tabular-nums; flex: none; padding-top: 7px; }
+.le-input { flex: 1; border: 0; outline: none; background: none; font: inherit; font-size: 13px; color: var(--ds-fg); padding: 6px 0; min-width: 0; }
+.le-wrap { resize: none; field-sizing: content; min-height: 20px; line-height: 1.45; padding: 6px 0 !important; font: inherit; font-size: 13px; }
+.le-actions { display: flex; gap: 0; opacity: 0.6; transition: opacity .12s; padding-top: 2px; }
+.le-row:hover .le-actions, .le-row:focus-within .le-actions { opacity: 1; }
+.le-actions .btn { width: 24px; color: var(--ds-fg-2); }
+.le-actions .btn:disabled { opacity: 0.3; }
+.le-actions .btn.danger { color: var(--ds-risk); }
+.le-add { background: var(--ds-surface-2); }

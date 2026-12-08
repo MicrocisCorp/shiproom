@@ -1,0 +1,21 @@
+{
+  "name": "@shiproom/tradeoff",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The trade-off format: assumptions, options and one formula per option for each metric, with its evaluator.",
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "mathjs": "^15.3.0"
+  },
+  "shiproom": {
+    "layer": "format"
+  }
+}

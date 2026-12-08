@@ -1,0 +1,21 @@
+{
+  "name": "@shiproom/host-port",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What an engine and the adapters ask of the machine they run on: programs to start, logs to keep, the time.",
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  },
+  "shiproom": {
+    "layer": "port"
+  }
+}

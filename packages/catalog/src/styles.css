@@ -1,0 +1,34 @@
+/* The catalog's own styles: only what its components need wherever they are shown. */
+@source ".";
+@layer components {
+  .mermaid-diagram { width: 100%; display: grid; place-items: center; }
+  .mermaid-diagram svg { max-width: 100%; height: auto; max-height: 300px; }
+  .mermaid-diagram.big svg { min-width: 640px; max-height: 72vh; }
+
+  .diff-notes { padding: 6px 12px 8px; font-family: var(--ds-font); }
+
+  .xterm-host { flex: 1; min-height: 0; min-width: 0; }
+  .xterm-host .xterm { height: 100%; }
+  .xterm-host .xterm-viewport { background: transparent !important; }
+
+  .tradeoff-table { min-width: 32rem; font-size: 12px; line-height: 17px; }
+  .tradeoff-table th, .tradeoff-table td { overflow-wrap: anywhere; }
+
+  /* Trade-off assumptions: a flat range. The filled part is solid accent with nothing behind it;
+     only the unfilled remainder shows the quiet track. --fill (0–100%) is set inline. */
+  .tradeoff-range {
+    -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 12px; margin: 0;
+    background: transparent; cursor: pointer; outline: none;
+  }
+  .tradeoff-range::-webkit-slider-runnable-track {
+    height: 4px; border: 0; border-radius: 999px;
+    background: linear-gradient(to right, var(--ds-accent) var(--fill, 0%), var(--ds-surface-3) var(--fill, 0%));
+  }
+  .tradeoff-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-top: -5px;
+    border: 0; border-radius: 50%; background: var(--ds-accent); transition: transform .12s ease;
+  }
+  .tradeoff-range:hover::-webkit-slider-thumb { transform: scale(1.1); }
+  .tradeoff-range:active::-webkit-slider-thumb { transform: scale(1.15); }
+  .tradeoff-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+}

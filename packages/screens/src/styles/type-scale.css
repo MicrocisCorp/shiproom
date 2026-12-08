@@ -1,0 +1,45 @@
+/* Last word on type and emphasis, after every screen's own styles. */
+/* Reuse the shared reading scale on component-specific layouts. */
+.decision h3, .cc-title { font-size: 14px; }
+.decision .ctx, .decision .options, .option .o-detail { font-size: var(--ds-type-body); }
+.option .o-title { font-size: var(--ds-type-body); }
+/* A decision carries more detail than a chat reply. Keep the question and options easy to scan. */
+.decision-card {
+  font-size: 12px;
+  line-height: 17px;
+}
+.decision.decision-card h3 { font-size: 13.5px; line-height: 20px; }
+.decision-card .ctx, .decision-card .option .o-title { font-size: var(--ds-type-label); line-height: 18px; }
+.decision-card .option .o-line, .decision-card .rec, .decision-card .decision-meta,
+.decision-card .decision-foot .btn { font-size: 12px; line-height: 17px; }
+.metric .mv { font-size: var(--ds-type-title) !important; }
+.metric .mk, .metric .ms { font-size: 12px; }
+.num .nv { font-size: var(--ds-type-body); }
+.page-head h2 { font-size: var(--ds-type-title); }
+.page-head p { font-size: var(--ds-type-body); }
+.ms-head .t, .group-title { font-size: 13.5px; }
+.brief-title { font-size: var(--ds-type-title) !important; }
+.brief-body { font-size: 13.5px; }
+.stance p, .impact-list, .risk { font-size: var(--ds-type-body); }
+.term { font-size: var(--ds-type-label); }
+.call-name { font-size: var(--ds-type-title); }
+.lb-title { font-size: var(--ds-type-title); }
+.topbar h1 { font-size: 14px; }
+
+/* Rule: only interactive things get a box. Emphasis is colour and weight, never a pill. */
+.em-good, .em-warn { background: none !important; padding: 0 !important; }
+.metric { border: 0 !important; background: none !important; border-left: 2px solid var(--ds-line-strong) !important; border-radius: 0 !important; padding: 2px 0 2px 12px !important; }
+.metric.bad { border-left-color: var(--ds-risk) !important; }
+.metric.warn { border-left-color: var(--ds-warn) !important; }
+.metric.good { border-left-color: var(--ds-ok) !important; }
+.metrics { gap: 14px 16px !important; }
+.num { background: none !important; padding: 0 !important; min-width: 0 !important; margin-right: 22px; }
+.nums { gap: 0 !important; }
+.stance { background: none !important; border-left: 2px solid var(--ds-line-strong); border-radius: 0 !important; padding: 2px 0 2px 12px !important; }
+.em-key, .em-good, .em-warn { font-weight: inherit !important; }
+.change-card { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
+.stance .avatar { display: none; }
+
+.model-name, select.select.model-name, .quick-select select.model-name { font-size: clamp(10px, .84em, 12px); font-weight: 400; }
+
+.composer-actions .quick-select > span { font-size: 12px; font-weight: 550; color: var(--ds-fg-2); }

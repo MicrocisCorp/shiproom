@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws://localhost:5317" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="./favicon.png?v=86" type="image/png" sizes="32x32" />
+    <link rel="icon" href="./favicon-16.png?v=86" type="image/png" sizes="16x16" />
+    <script src="./diagnostics.js"></script>
+    <title>Shiproom — Ship with Confidence</title>
+  </head>
+  <body>
+    <!-- Shown until the app has an engine to draw from, which with real agents takes a moment. -->
+    <div id="root"><div id="startup" role="status" style="position:fixed;inset:0;margin:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font:500 14px system-ui,sans-serif;color:#8a8a8a"><span>Starting Shiproom…</span><button type="button" hidden>Retry startup</button></div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

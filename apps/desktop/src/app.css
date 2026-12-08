@@ -1,0 +1,20 @@
+/*
+  The desktop app's one stylesheet: the design system, then each package that builds on it, then
+  Tailwind's utilities, which every package's class names are collected into.
+*/
+@import "@shiproom/design/styles.css";
+@import "@shiproom/catalog/styles.css";
+@import "@shiproom/screens/styles.css";
+@import "tailwindcss/utilities.css" layer(utilities);
+
+* { scrollbar-width: none; }
+*::-webkit-scrollbar, .xterm .xterm-scrollable-element > .scrollbar { display: none; }
+
+.update-gate { font: 13px/1.45 system-ui,sans-serif; }
+.update-content { display:flex; align-items:center; justify-content:flex-end; gap:12px; }
+.update-content button { -webkit-app-region:no-drag; }
+.update-content p {margin:2px 0 0;}
+.update-gate { min-height:100vh; display:grid; place-items:center; padding:24px; }
+.update-gate .update-content {width:min(100%,28rem);flex-wrap:wrap;justify-content:flex-start;}
+.update-gate .update-content>div {width:100%;margin-bottom:8px;}
+.update-gate strong {font-size:18px;}

@@ -1,0 +1,57 @@
+{
+  "name": "@shiproom/desktop",
+  "productName": "Shiproom",
+  "version": "0.1.12",
+  "private": true,
+  "description": "Ship with Confidence. A desktop control room for coding agents that work with your existing provider accounts.",
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/build-dictation.mjs && concurrently -k -n vite,app \"vite --port 5317 --strictPort\" \"wait-on tcp:5317 && cross-env SHIPROOM_DEV_URL=http://localhost:5317 node scripts/launch-desktop.cjs\"",
+    "demo": "cross-env SHIPROOM_DEMO=1 pnpm run dev",
+    "real": "pnpm run build:host && cross-env SHIPROOM_ENGINE=real pnpm run dev",
+    "build": "vite build && pnpm run build:host",
+    "build:host": "vite build --config vite.host.config.ts",
+    "start": "pnpm run build && node scripts/build-dictation.mjs && node scripts/launch-desktop.cjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p host"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.0.0",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "cross-env": "^10.1.0",
+    "electron": "^45.5.0",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "^8.4.0",
+    "wait-on": "^9.5.1"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "2.12.1",
+    "@shiproom/catalog": "workspace:*",
+    "@shiproom/design": "workspace:*",
+    "@shiproom/domain": "workspace:*",
+    "@shiproom/engine-port": "workspace:*",
+    "@shiproom/engine-scripted": "workspace:*",
+    "@shiproom/engine-solo": "workspace:*",
+    "@shiproom/host-node": "workspace:*",
+    "@shiproom/host-port": "workspace:*",
+    "@shiproom/protocol": "workspace:*",
+    "@shiproom/provider-port": "workspace:*",
+    "@shiproom/providers": "workspace:*",
+    "@shiproom/screens": "workspace:*",
+    "@shiproom/team-port": "workspace:*",
+    "electron-updater": "6.8.11",
+    "posthog-node": "^6.4.2",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "shiproom": {
+    "layer": "app"
+  }
+}

@@ -1,0 +1,25 @@
+/* The Catches tab. */
+/* ---------- Catches: the totals, each agent's part, and the list ---------- */
+.catch-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid var(--ds-line); border-radius: 12px; background: var(--ds-surface); }
+.catch-figures > div { padding: 14px 18px; border-left: 1px solid var(--ds-line); }
+.catch-figures > div:first-child { border-left: 0; }
+.catch-figures dt { font-size: 24px; font-weight: 600; line-height: 30px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ds-fg); }
+.catch-figures dd { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--ds-fg-2); }
+.catch-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.catch-table th, .catch-table td { padding: 7px 12px; border-top: 1px solid var(--ds-line); text-align: right; font-weight: 400; color: var(--ds-fg); }
+.catch-table th:first-child { padding-left: 0; text-align: left; }
+.catch-table td:last-child, .catch-table th:last-child { padding-right: 0; }
+.catch-table thead th { border-top: 0; padding-top: 0; font-size: 12px; color: var(--ds-fg-3); }
+.catch-table tfoot th, .catch-table tfoot td { border-top-color: var(--ds-line-strong); font-weight: 600; }
+.catch-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.catch-list > li { padding: 12px 0; border-top: 1px solid var(--ds-line); }
+.catch-list > li:first-child { border-top: 0; padding-top: 0; }
+
+.catch-finding { min-width: 0; overflow-wrap: break-word; }
+.catch-finding .selectable p { white-space: normal; }
+.catch-source { margin-top: 4px; }
+.catch-note { margin-top: 8px; border-radius: 6px; padding: 7px 10px; background: color-mix(in srgb, var(--ds-fg) 4%, transparent); color: var(--ds-fg-2); font-size: 11.5px; line-height: 1.5; }
+.catch-note p { margin: 0; }
+.catch-note strong { white-space: nowrap; font-weight: 600; color: var(--ds-fg); }
+.catch-note summary { cursor: pointer; }
+.catch-note .selectable, .catch-source .selectable { font-size: 12px; line-height: 1.5; }

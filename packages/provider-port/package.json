@@ -1,0 +1,25 @@
+{
+  "name": "@shiproom/provider-port",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The one way an engine reaches a vendor's tool: start a session, talk to it, and be told what it does.",
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shiproom/domain": "workspace:*",
+    "@shiproom/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  },
+  "shiproom": {
+    "layer": "port"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "shiproom",
+  "private": true,
+  "description": "Ship with Confidence. Source-available desktop workspace for coding agents.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "type": "module",
+  "packageManager": "pnpm@11.0.8",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @shiproom/desktop dev",
+    "demo": "pnpm --filter @shiproom/desktop demo",
+    "real": "pnpm --filter @shiproom/desktop real",
+    "build": "pnpm --filter @shiproom/desktop build",
+    "start": "pnpm --filter @shiproom/desktop start",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "guard": "node tools/guard/guard.mjs",
+    "check": "pnpm guard && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "^4.0.0"
+  }
+}

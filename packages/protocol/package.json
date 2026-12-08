@@ -1,0 +1,25 @@
+{
+  "name": "@shiproom/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What crosses the engine port as data: the workspace the screens are shown, and the commands they send.",
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shiproom/domain": "workspace:*",
+    "@shiproom/tradeoff": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  },
+  "shiproom": {
+    "layer": "format"
+  }
+}

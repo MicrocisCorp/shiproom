@@ -1,0 +1,26 @@
+{
+  "name": "@shiproom/team-port",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What a team engine is given by the public engine, and what it decides: who is handed what, and when (record 0008).",
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shiproom/domain": "workspace:*",
+    "@shiproom/log": "workspace:*",
+    "@shiproom/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  },
+  "shiproom": {
+    "layer": "port"
+  }
+}

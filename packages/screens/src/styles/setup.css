@@ -1,0 +1,100 @@
+/* Setup: the first run and a new project. */
+/* ---------- setup: first run and new project ---------- */
+.setup { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--ds-bg); animation: fade 0.18s ease-out; }
+/* Clears the window's traffic lights and stays draggable, like the top bar. */
+.setup-bar { height: 52px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 92px; -webkit-app-region: drag; }
+.setup-bar > * { -webkit-app-region: no-drag; }
+.setup-bar .setup-drag { flex: 1; height: 100%; -webkit-app-region: drag; }
+.setup-scroll { flex: 1; min-height: 0; overflow: auto; padding: 12px 32px 28px; }
+/* A step is at least as tall as the window, so a short one (the welcome) can sit in the middle of it. */
+.setup-step { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); animation: rise 0.22s cubic-bezier(.2,.8,.3,1); }
+.setup-foot { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 32px 16px; border-top: 1px solid var(--ds-line); }
+
+.welcome-studio {
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+  align-items: center;
+}
+.welcome-studio > :first-child {
+  align-self: start;
+  padding: 28px clamp(28px, 3.8vw, 64px);
+}
+.team-room {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  margin: 0;
+  padding: 24px clamp(16px, 2vw, 36px);
+}
+.team-room::before {
+  content: "";
+  position: absolute;
+  inset: 3% auto 3% 0;
+  width: 1px;
+  background: linear-gradient(transparent, var(--ds-line-strong) 20% 80%, transparent);
+}
+.team-room-art {
+  position: relative;
+  background:
+    radial-gradient(ellipse 48% 17% at 50% 76%, color-mix(in srgb, var(--ds-accent) 13%, transparent), transparent),
+    radial-gradient(ellipse at 47% 48%, color-mix(in srgb, var(--ds-accent) 8%, transparent), transparent 70%);
+}
+.team-room canvas { display: block; width: 100%; height: auto; }
+.team-room-bubble {
+  --bubble-fill: #99dfc9;
+  --tilt: -2deg;
+  position: absolute;
+  bottom: 48%;
+  transform-origin: 50% 100%;
+  width: max-content;
+  max-width: 30%;
+  box-sizing: border-box;
+  padding: 8px 16px 9px;
+  transform: translateX(-50%) rotate(var(--tilt));
+  border-radius: 999px;
+  background: var(--bubble-fill);
+  color: #223439;
+  font: 400 16px/1.2 "Patrick Hand", cursive;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.team-room-bubble::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 43%;
+  width: 12px;
+  height: 9px;
+  background: var(--bubble-fill);
+  clip-path: polygon(0 0, 100% 0, 72% 35%, 62% 68%, 64% 100%, 28% 74%);
+}
+.team-room-bubble[data-voice="1"] {
+  --bubble-fill: #dfc9ef;
+  --tilt: 2deg;
+  border-radius: 50%;
+  padding-inline: 20px;
+}
+.team-room-bubble[data-voice="2"] {
+  --bubble-fill: #ffcf81;
+  --tilt: -3deg;
+  border-radius: 50%;
+  padding-inline: 20px;
+}
+.team-room-bubble[data-voice="2"]::after {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  clip-path: none;
+  top: calc(100% + 1px);
+  box-shadow: 4px 7px 0 -1px var(--bubble-fill);
+}
+@media (max-width: 920px) {
+  .welcome-studio { grid-template-columns: minmax(0, 1fr); max-width: 580px; }
+  .welcome-studio > :first-child { padding: 20px 0; }
+  .team-room { padding-inline: 0; }
+  .team-room::before { inset: 0 0 auto; width: auto; height: 1px; background: var(--ds-line); }
+}

@@ -1,0 +1,16 @@
+/*
+  Shiproom's design system, as styles: the fonts, the tokens (colour, type, radius), the page base and
+  the primitives every screen is built from. An app imports this first, then the styles of the packages
+  that build on it, then Tailwind's utilities.
+*/
+@import "@fontsource-variable/dm-sans/opsz.css";
+@import "@fontsource-variable/geist-mono";
+@import "./styles/numerals.css";
+@layer theme, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "./styles/tokens.css";
+@import "./styles/base.css" layer(components);
+@import "./styles/primitives.css" layer(components);
+@import "./styles/sheet.css" layer(components);
+@import "./styles/list-editor.css" layer(components);
+@source ".";

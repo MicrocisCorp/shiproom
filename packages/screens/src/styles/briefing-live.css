@@ -1,0 +1,205 @@
+/* The live Briefing: the stream, review rounds, and the later passes that calmed its colour and weight. */
+/* ---------- v9: live briefing ---------- */
+.live { border: 1px solid var(--ds-line-strong); border-radius: 14px; background: var(--ds-surface); overflow: hidden; }
+.live-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--ds-line); font-size: var(--ds-type-body); flex-wrap: wrap; }
+.live-head > b { font-weight: 700; color: var(--ds-ok); text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+.live-head .tick { color: var(--ds-fg); font-variant-numeric: tabular-nums; font-weight: 600; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ds-ok); box-shadow: 0 0 0 0 rgba(76,195,138,.6); animation: live 1.8s infinite; }
+.live-dot.off { background: var(--ds-fg-3); animation: none; }
+@keyframes live { 0% { box-shadow: 0 0 0 0 rgba(76,195,138,.55); } 70% { box-shadow: 0 0 0 8px rgba(76,195,138,0); } 100% { box-shadow: 0 0 0 0 rgba(76,195,138,0); } }
+.live-list { display: flex; flex-direction: column; }
+.live-row { display: grid; grid-template-columns: 46px 150px 1fr; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--ds-line); font-size: var(--ds-type-body); line-height: 1.45; align-items: baseline; }
+.live-row:last-child { border-bottom: 0; }
+.live-row.fresh { background: color-mix(in srgb, var(--ds-ok) 7%, transparent); animation: fresh-in .5s ease-out; }
+@keyframes fresh-in { from { background: color-mix(in srgb, var(--ds-ok) 22%, transparent); } }
+.live-time { color: var(--ds-fg-3); font-variant-numeric: tabular-nums; font-size: var(--ds-type-label); }
+.live-from { font-weight: 600; font-size: var(--ds-type-label); color: var(--ds-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-empty { padding: 12px 14px; color: var(--ds-fg-2); font-size: var(--ds-type-body); }
+.flash { animation: flash 1.6s ease-out; } @keyframes flash { 0%,30% { background: var(--ds-accent-soft); box-shadow: inset 3px 0 0 var(--ds-accent); } }
+.flash-card { animation: flash-card 2.2s ease-out; }
+@keyframes flash-card { 0%, 45% { box-shadow: 0 0 0 2px var(--ds-accent), 0 0 0 6px var(--ds-accent-soft); } }
+/* The item a link opened: a clear, steady selection ring until you click elsewhere. */
+.linked { box-shadow: 0 0 0 2px var(--ds-accent), 0 0 0 6px var(--ds-accent-soft) !important; background: color-mix(in srgb, var(--ds-accent) 7%, transparent) !important; border-radius: 10px; position: relative; z-index: 1; transition: box-shadow .2s; }
+.ms-task.linked, .file-row.linked { border-radius: 6px; }
+
+.agent-response { border-radius: 2px; }
+/* Align the conversation to one margin. Only an outstanding request gets a rail. */
+.briefing-entry.needs-action { border-inline-start: 2px solid var(--ds-warn); padding-inline-start: 10px; }
+.briefing-review > details { margin: 8px 0 0; }
+.briefing-review a, .briefing-review button { overflow-wrap: anywhere; }
+
+.diff .diff-tailwindcss-wrapper, .diff .diff-style-root { --diff-font-size: 12.5px; font-family: var(--ds-mono); }
+.diff-notes .note { margin: 0 0 6px 0; }
+.diff .diff-line-content-item, .diff .diff-line-num { font-family: var(--ds-mono) !important; }
+.term.\!p-0 { padding: 8px 10px !important; display: flex; }
+.term-input .btn { font-family: var(--ds-font); }
+/* Before/after panels: lighter, so only the screenshot reads as the clickable thing. */
+.pane { background: transparent !important; border-color: var(--ds-line) !important; }
+.pane.after { background: transparent !important; border-color: color-mix(in srgb, var(--ds-ok) 35%, transparent) !important; }
+.feed-inner { padding-inline: clamp(0px, 1vw, 12px); user-select: text; }
+.feed-inner :is(button, [role="button"]) { user-select: none; }
+.feed-inner ::selection { background: Highlight; color: HighlightText; }
+.briefing-update, .briefing-entry { padding-block: 14px; min-width: 0; }
+.feed-inner > div + div > :is(.briefing-update, .briefing-entry):first-child { border-top: 1px solid var(--ds-line); }
+.briefing-day[data-today] { width: fit-content; margin-inline: auto; padding: 2px 9px; border-radius: 6px; background: light-dark(#f4ebdd, #342e28); color: light-dark(#655446, #decdb9); }
+.briefing-byline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 10px; margin-bottom: 5px; }
+.briefing-user-message { padding: 8px 12px; border-radius: 12px; background: var(--ds-accent-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.briefing-author { font-size: 14px; font-weight: 650; }
+.briefing-byline .model-name { font-size: 12px; color: var(--ds-fg-3); }
+.briefing-entry { --ds-type-body: 14px; --ds-type-label: 13px; }
+.briefing-update-body, .briefing-entry .selectable, .briefing-entry legend {
+  font-size: 14px; line-height: 1.55; max-inline-size: 76ch; overflow-wrap: anywhere;
+}
+.briefing-update-body { color: var(--ds-fg-2); }
+.briefing-review ol > li { font-size: 14px; line-height: 1.5; max-inline-size: 78ch; padding-block: 7px; }
+.briefing-review ol > li .block.text-fg-3 { margin-top: 3px; font-size: 12px; }
+.briefing-review ol > li button { text-align: start; }
+.composer.flex-col { padding: 10px 10px 8px 14px; }
+.composer .send:disabled { opacity: .35; }
+.composer.flex-col textarea { min-height: 22px; padding-top: 2px; }
+.field textarea.le-wrap { min-height: 0; width: auto; border: 0; border-radius: 0; background: none; padding: 6px 0; box-shadow: none !important; resize: none; field-sizing: content; }
+
+/* Agent state backgrounds: active states get a soft tint of their status colour; inactive ones are muted. */
+.agent-state-working   { --st: var(--ds-ok); }
+.agent-state-reviewing { --st: var(--ds-accent); }
+.agent-state-waiting { --st: var(--ds-warn); }
+.agent-state-blocked { --st: var(--ds-risk); }
+.agent.agent-state-working, .agent.agent-state-reviewing, .agent.agent-state-waiting, .agent.agent-state-blocked { border-color: color-mix(in srgb, var(--st) 35%, transparent); }
+.agent.agent-state-working .agent-head, .agent.agent-state-reviewing .agent-head, .agent.agent-state-waiting .agent-head, .agent.agent-state-blocked .agent-head,
+.agent.agent-state-working .agent-foot, .agent.agent-state-reviewing .agent-foot, .agent.agent-state-waiting .agent-foot, .agent.agent-state-blocked .agent-foot { background: color-mix(in srgb, var(--st) 8%, transparent); }
+.agent-row.agent-state-working, .agent-row.agent-state-reviewing, .agent-row.agent-state-waiting, .agent-row.agent-state-blocked { background: color-mix(in srgb, var(--st) 8%, transparent); }
+.pulse .agent-row:hover { background: var(--ds-surface-2); }
+/* Idle, paused, stopped: deactivated look. */
+.agent.agent-state-idle, .agent.agent-state-stopped { background: var(--ds-surface-2); border-style: dashed; }
+.agent.agent-state-idle .agent-head, .agent.agent-state-stopped .agent-head, .agent.agent-state-idle .agent-foot, .agent.agent-state-stopped .agent-foot { opacity: .6; }
+.agent.agent-state-idle .term, .agent.agent-state-stopped .term { opacity: .55; filter: grayscale(.6); }
+.pulse-member .model-name { display: block; color: var(--ds-fg-3); font-size: 12px; line-height: 17px; overflow-wrap: anywhere; }
+
+/* Pass: anything that is not clickable is plain coloured text, never a pill. Pills are only buttons (chip.link). */
+.topbar span.chip, .tl span.chip, .change-card span.chip, .review-strip > span.chip, .decision span.chip, .agent-head span.chip, .now-row span.chip, .risk span.chip {
+  background: none !important; padding: 0 !important; height: auto; border-radius: 0;
+}
+.topbar span.chip { margin-right: 6px; }
+.review-strip > span.chip { margin-right: 10px; }
+button.chip.link { background: var(--ds-surface-2); cursor: pointer; }
+button.chip.link:hover { background: var(--ds-accent-soft); color: var(--ds-accent); }
+button.chip.link.amber { background: var(--ds-warn-soft); color: var(--ds-warn); }
+button.chip.link.accent { background: var(--ds-accent-soft); color: var(--ds-accent); }
+/* Quick model / reasoning switch: reads as text with a caret, opens the native picker. */
+.quick-select { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 1px 4px; border-radius: 5px; cursor: pointer; }
+.quick-select:hover { background: var(--ds-surface-2); color: var(--ds-fg); }
+.quick-select select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: var(--ds-type-body); }
+.model-speed { display: inline-flex; align-items: center; flex: none; }
+.quick-select.model-speed { justify-content: center; width: 24px; height: 24px; }
+.quick-select.model-speed select { width: 100%; height: 100%; }
+:root:not([data-pointer-focus]) .quick-select:has(select:focus-visible) { outline: 2px solid var(--ds-accent); }
+.agent-head .person-name { flex-shrink: 0; }
+.agent-head .person-name span { max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
+.agent-head .quick-select { flex-shrink: 1; min-width: 0; }
+.agent-head .quick-select > span { overflow: hidden; text-overflow: ellipsis; }
+.agent-head { container-type: inline-size; }
+@container (max-width: 620px) { .agent-head .perm-text { display: none; } }
+/* The second line of the header (rules, usage, catches, branch) has the card's full width, so the schedule and
+   the branch are readable. On a narrow card the catch total keeps its count and drops the hours and dollars. */
+.agent-head { flex-wrap: wrap; row-gap: 7px; }
+.agent-meta { flex: 0 0 100%; }
+@container (max-width: 490px) { .agent-head .caught-sum { display: none; } }
+/* Sidebar: every block on one grid, separated by hairlines, same heading style and rhythm. */
+.pulse > section { padding: 16px 0; border-bottom: 1px solid var(--ds-line); }
+.pulse > section:first-child { padding-top: 4px; }
+.pulse > section:last-child { border-bottom: 0; }
+
+/* Calm pass: colour is for what needs attention; everything else is neutral and compact. */
+.agent-row.agent-state-working, .agent-row.agent-state-reviewing, .agent-row.agent-state-waiting, .agent-row.agent-state-blocked { background: transparent; }
+.agent-row { padding-top: 4px !important; padding-bottom: 4px !important; }
+.agent.agent-state-working .agent-head, .agent.agent-state-reviewing .agent-head, .agent.agent-state-waiting .agent-head, .agent.agent-state-blocked .agent-head,
+.agent.agent-state-working .agent-foot, .agent.agent-state-reviewing .agent-foot, .agent.agent-state-waiting .agent-foot, .agent.agent-state-blocked .agent-foot { background: color-mix(in srgb, var(--st) 4%, transparent); }
+.agent.agent-state-working, .agent.agent-state-reviewing, .agent.agent-state-waiting, .agent.agent-state-blocked { border-color: color-mix(in srgb, var(--st) 22%, var(--ds-line)); }
+.pulse { background: var(--ds-bg); }
+.briefing .feed-col { background: var(--ds-surface); }
+.status-card, .rail { font-size: var(--ds-type-label); }
+.topbar span.chip.green { color: var(--ds-fg); }
+.topbar span.chip.green .dot { color: var(--ds-ok); }
+.side-item .count { background: var(--ds-surface-3); color: var(--ds-fg); }
+.tab .count:not(.n) { background: var(--ds-warn-soft); color: var(--ds-warn); }
+.update-chip, .live-head { color: var(--ds-fg-2); }
+.em-good { color: inherit !important; }
+/* Team tab: status words and lines neutral; amber only for waiting and provider problems. */
+.agent-head .chip.green, .agent-head .chip.accent { color: var(--ds-fg-2) !important; }
+.agent-head .chip.green .dot { color: var(--ds-ok); }
+.agent-head .chip.accent .dot { color: var(--ds-accent); }
+.term .warn { color: #c9b27a; }
+.term .ok { color: #8fbf9f; }
+/* Middle ground: a touch more colour than the calm pass. */
+.agent-head .chip.green { color: color-mix(in srgb, var(--ds-ok) 80%, var(--ds-fg)) !important; }
+.agent-head .chip.accent { color: color-mix(in srgb, var(--ds-accent) 80%, var(--ds-fg)) !important; }
+/* Weight: regular everywhere in content; hierarchy comes from size, colour and placement. */
+.person-name b, .who-name, .msg-head b, .cc-title, .rt, .note b, .decision h3, .option .o-title, .now-t, .agent-head .name { font-weight: 500 !important; }
+.em-key, .stance b, .dm b, .o-nums, .metric .mv, .num .nv b { font-weight: 400 !important; }
+.change-card b, .prov-who b, .live-head > b, .live-head .tick, .status-card b { font-weight: 400 !important; }
+.topbar .chip { font-weight: 400; }
+
+/* Density pass (Nov 28): decisions read at a glance, options and numbers on one screen. */
+.decision { padding: 10px 14px 12px; border-radius: 10px; }
+.decision > .row { min-height: 20px; }
+.decision > .row .chip { height: 20px; padding: 0 7px; font-size: 12px; font-weight: 500; }
+.decision h3 { margin: 2px 0 2px; font-size: 14px; font-weight: 560; line-height: 22px; }
+.decision .ctx { margin: 0 0 8px; font-size: var(--ds-type-body); line-height: 20px; }
+.decision .options { gap: 0; border: 1px solid var(--ds-line-strong); border-radius: 8px; overflow: hidden; }
+.decision .option { grid-template-columns: 14px 1fr; gap: 8px; padding: 6px 10px; border: 0; border-radius: 0; border-top: 1px solid var(--ds-line); }
+.decision .option:first-child { border-top: 0; }
+.decision .option:hover { border-color: var(--ds-line); background: var(--ds-surface-2); }
+.decision .option.sel { border-color: var(--ds-line); }
+.decision .option .radio { width: 14px; height: 14px; margin-top: 3px; }
+.decision .option.sel .radio::after { width: 6px; height: 6px; }
+.decision .option .o-title { font-weight: 500; font-size: var(--ds-type-body); line-height: 21px; gap: 6px; }
+.decision .option .o-line { color: var(--ds-fg-3); font-size: var(--ds-type-label); line-height: 19px; }
+.decision .option .o-line .o-detail { display: inline; color: var(--ds-fg-2); font-size: inherit; margin: 0; }
+.decision .rec { background: none; padding: 0; font-size: var(--ds-type-label); font-weight: 400; letter-spacing: 0; color: var(--ds-warn); }
+.decision-meta { gap: 4px 12px; margin-top: 8px; font-size: var(--ds-type-label); }
+.decision-foot { margin-top: 8px; gap: 8px; }
+.decision-foot .btn { height: 28px; padding: 0 10px; font-size: var(--ds-type-body); }
+
+/* Density pass, app-wide: tighter padding, no uppercase or bold labels, colour carries emphasis. */
+.page { padding: 14px 24px 32px; max-width: 980px; }
+.page-head { margin-bottom: 10px; }
+.page-head h2 { font-size: var(--ds-type-title); font-weight: 560; letter-spacing: -0.01em; }
+.page-head p { margin-top: 2px; font-size: var(--ds-type-body); line-height: 20px; }
+.section-title { font-size: var(--ds-type-label); font-weight: 400; text-transform: none; letter-spacing: 0; margin: 0 0 6px; color: var(--ds-fg-2); }
+.card { border-radius: 10px; }
+.ms { margin-bottom: 10px; }
+.ms-head { padding: 7px 12px; gap: 10px; }
+.ms-head .t, .ms-head .inline-input.t { font-weight: 500; font-size: var(--ds-type-body); }
+.ms-task { padding: 4px 12px; font-size: var(--ds-type-body); }
+.plan-history { margin-bottom: 10px; }
+.ph-head { padding: 7px 12px; font-size: var(--ds-type-body); }
+.ph-head b { font-weight: 500; }
+.rev { padding: 8px 12px; }
+.rev b { font-weight: 500; }
+.deltas { margin: 4px 0 0 44px; gap: 2px; }
+.delta { font-size: var(--ds-type-label); }
+.delta .dk { font-size: var(--ds-type-label); font-weight: 400; text-transform: none; letter-spacing: 0; padding: 0; width: 64px; text-align: left; background: none !important; }
+.delta .dt { font-weight: 400; }
+.note .sev { font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.pane-label { font-size: var(--ds-type-label); font-weight: 400; text-transform: none; letter-spacing: 0; margin-bottom: 4px; }
+.picker label { font-size: var(--ds-type-label); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.chip { font-weight: 400; }
+.btn { font-weight: 450; }
+
+/* State marks in front of state words: small, by meaning, never a spinning ring. */
+.state-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.state-dot.breathe, .breathe { animation: breathe 1.8s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+.side-label { font-size: var(--ds-type-label); font-weight: 400; letter-spacing: 0; color: var(--ds-fg-2); }
+
+/* Single soft edges: no ring or shadow stacked on a border (it read as 3D). */
+.decision, .decision.urgent, .decision.impact.push-back { box-shadow: none; border: 1px solid color-mix(in srgb, var(--ds-warn) 32%, var(--ds-line)); }
+.decision.impact.push-back { border-color: color-mix(in srgb, var(--ds-risk) 30%, var(--ds-line)); }
+.linked { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-accent) 55%, transparent) !important; }
+@keyframes flash-card { 0%, 45% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ds-accent) 55%, transparent); } }
+.card { box-shadow: none; }
+/* In the Briefing the entry's tint is the frame; a card inside it doesn't draw a second edge. */
+.briefing-entry :is(.decision, .approval, .approval.settled, .decided, .change-card) { box-shadow: none; border: 0; background: transparent; padding: 2px 0 0; border-radius: 0; }
+
+.task-blocker { display: grid; justify-items: start; gap: 8px; padding: 12px 14px; border-inline-start: 3px solid var(--ds-risk); }
+.task-blocker h3, .task-blocker p { margin: 0; }

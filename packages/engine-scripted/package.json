@@ -1,0 +1,28 @@
+{
+  "name": "@shiproom/engine-scripted",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An engine that plays a script instead of running agents: the preview, demo mode and the tests of everything above the engine port.",
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shiproom/domain": "workspace:*",
+    "@shiproom/engine-port": "workspace:*",
+    "@shiproom/protocol": "workspace:*",
+    "@shiproom/role-packs": "workspace:*",
+    "@shiproom/tradeoff": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  },
+  "shiproom": {
+    "layer": "engine"
+  }
+}

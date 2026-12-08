@@ -1,0 +1,17 @@
+/*
+  DM Sans has no fixed-width digits, so a column of numbers would not line up and a live counter would
+  shift the text beside it on every tick. The ten digits, and nothing else, come from Figtree: its
+  figures are close to DM Sans's in shape and weight, and it has a fixed-width set, so
+  font-variant-numeric: tabular-nums works wherever a screen asks for it.
+
+  The file is named by its place in the package's own dependencies, because the font's own stylesheet
+  can only declare the whole alphabet.
+*/
+@font-face {
+  font-family: "Shiproom Numerals";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0030-0039;
+}

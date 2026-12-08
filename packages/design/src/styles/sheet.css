@@ -1,0 +1,9 @@
+/* The sheet: a dialog over the app, with a head, a body that scrolls and an optional foot. */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,0.28); display: grid; place-items: center; z-index: 50; animation: fade 0.18s ease-out; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+.sheet { width: 680px; max-height: 88vh; background: var(--ds-surface); border-radius: 16px; box-shadow: var(--ds-shadow-lg); border: 1px solid var(--ds-line); animation: rise 0.22s cubic-bezier(.2,.8,.3,1); display: flex; flex-direction: column; overflow: hidden; }
+.sheet-head { padding: 20px 24px 4px; flex: none; }
+.sheet-head h2 { margin: 0; font-size: 15px; letter-spacing: -0.02em; }
+.sheet-body { padding: 14px 24px 18px; display: flex; flex-direction: column; gap: 16px; flex: 1; min-height: 0; overflow: auto; }
+.sheet-foot { padding: 14px 24px 20px; display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--ds-line); flex: none; }

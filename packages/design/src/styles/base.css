@@ -1,0 +1,23 @@
+/* The page itself: sizing, the body's type and colour, and the few resets the components rely on.
+   Tailwind's preflight is not used, so this is the whole base. */
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: var(--ds-font);
+  font-size: var(--ds-type-body);
+  line-height: 1.45;
+  color: var(--ds-fg);
+  background: var(--ds-bg);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: default; text-align: inherit; }
+ul, ol { margin: 0; padding: 0; }
+ul.list-none { list-style: none; }
+::selection { background: var(--ds-accent-soft); }
+.selectable { user-select: text; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

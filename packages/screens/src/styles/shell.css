@@ -1,0 +1,69 @@
+/* The app shell: the sidebar, the top bar and the tabs. */
+.app {
+  display: grid; grid-template-columns: var(--side-w, 248px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%;
+  transition: grid-template-columns 0.22s cubic-bezier(.2, .8, .3, 1);
+}
+/* Closed, the list keeps its width and the main column slides over it, so nothing in it squeezes on the way. */
+.app.side-closed { grid-template-columns: 0px minmax(0, 1fr); }
+.sidebar { position: relative; width: var(--side-w, 248px); transition: visibility 0s; }
+.app.side-closed .sidebar { visibility: hidden; transition: visibility 0s 0.22s; }
+.side-toggle {
+  position: fixed; top: 12px; left: 80px; z-index: 30; width: 28px; height: 28px; display: grid; place-items: center;
+  border: 0; border-radius: 7px; background: none; color: var(--ds-fg-3); -webkit-app-region: no-drag;
+}
+.side-toggle:hover { background: var(--ds-line); color: var(--ds-fg); }
+.side-toggle:focus-visible, .pane-edge:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: -2px; }
+/* The edge to drag: a thin line that shows on hover, with a wider target than it looks. */
+.pane-edge { position: absolute; top: 0; bottom: 0; width: 8px; z-index: 5; cursor: col-resize; touch-action: none; -webkit-app-region: no-drag; }
+.pane-edge.left { right: -1px; }
+.pane-edge::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: transparent; transition: background 0.12s 0.08s; }
+.pane-edge.left::after { right: 0; }
+.pane-edge.right::after { left: 3px; } /* on the line between the conversation and the rail */
+.pane-edge:hover::after, .pane-edge.dragging::after, .pane-edge:focus-visible::after { background: var(--ds-accent); }
+html.pane-resizing, html.pane-resizing * { cursor: col-resize !important; user-select: none !important; }
+html.pane-resizing .app, html.pane-resizing .briefing { transition: none; }
+@media (prefers-reduced-motion: reduce) { .app, .app .topbar { transition: none; } }
+.sidebar {
+  background: var(--ds-sidebar);
+  backdrop-filter: blur(30px) saturate(1.6);
+  border-right: 1px solid var(--ds-line);
+  display: flex; flex-direction: column;
+  padding: 52px 10px 12px;
+}
+/* Only empty title-bar space moves the native window. Keep the toggle and resize edge outside it. */
+.sidebar::before { content: ""; position: absolute; top: 0; height: 52px; left: 112px; right: 8px; -webkit-app-region: drag; }
+.sidebar > * { -webkit-app-region: no-drag; }
+.side-label { font-size: 12px; font-weight: 600; color: var(--ds-fg-3); letter-spacing: 0.02em; padding: 14px 10px 6px; display: flex; justify-content: space-between; align-items: center; }
+.side-item {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  padding: 6px 10px; border: 0; background: none; border-radius: 7px; cursor: default; text-align: left;
+  color: var(--ds-fg); font-size: var(--ds-type-body);
+}
+.side-item:hover { background: var(--ds-line); }
+.side-item.active { background: var(--ds-line-strong); }
+.side-item .count { margin-left: auto; font-size: 12px; font-weight: 600; color: #fff; background: var(--ds-accent); border-radius: 10px; padding: 0 6px; line-height: 18px; }
+.side-item .muted { margin-left: auto; color: var(--ds-fg-3); font-size: var(--ds-type-label); }
+.side-item svg { color: var(--ds-fg-2); flex: none; }
+.mission-item { padding: 7px 10px; }
+.mission-item .m-meta { font-size: var(--ds-type-label); color: var(--ds-fg-3); }
+.side-foot { margin-top: auto; border-top: 1px solid var(--ds-line); padding-top: 8px; }
+.prov-row { display: flex; gap: 10px; padding: 6px 10px; font-size: var(--ds-type-label); color: var(--ds-fg-3); align-items: center; }
+
+/* Above the list, so closing the list slides the main column over it. */
+.main { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; background: var(--ds-bg); }
+.topbar {
+  height: 52px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 20px;
+  border-bottom: 1px solid var(--ds-line);
+  transition: padding-left 0.22s cubic-bezier(.2, .8, .3, 1);
+}
+/* With the list closed, the bar starts after the window's buttons and the list's own. */
+.app.side-closed .topbar { padding-left: 120px; }
+.topbar > * { -webkit-app-region: no-drag; }
+.topbar h1 { font-size: var(--ds-type-title); font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+.topbar .spacer { flex: 1; -webkit-app-region: drag; height: 100%; }
+.tabs { display: flex; gap: 2px; padding: 0 20px; border-bottom: 1px solid var(--ds-line); flex: none; }
+.tab { border: 0; background: none; padding: 10px 12px 9px; font-size: var(--ds-type-body); color: var(--ds-fg-2); border-bottom: 2px solid transparent; cursor: default; display: flex; gap: 6px; align-items: center; }
+.tab:hover { color: var(--ds-fg); }
+.tab.active { color: var(--ds-fg); border-bottom-color: var(--ds-accent); font-weight: 560; }
+.tab .count { font-size: 12px; font-weight: 650; background: var(--ds-accent); color: #fff; padding: 0 5px; border-radius: 9px; line-height: 17px; }
+.content { flex: 1; min-height: 0; overflow: auto; }

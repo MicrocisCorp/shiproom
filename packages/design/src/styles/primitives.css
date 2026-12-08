@@ -1,0 +1,75 @@
+/* Buttons, chips, cards, avatars and the other small pieces every screen uses. */
+/* ---------- primitives ---------- */
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 11px; font-size: var(--ds-type-label); font-weight: 560; background: var(--ds-surface-2); color: var(--ds-fg-2); white-space: nowrap; }
+.chip.green { background: var(--ds-ok-soft); color: var(--ds-ok); }
+.chip.amber { background: var(--ds-warn-soft); color: var(--ds-warn); }
+.chip.red { background: var(--ds-risk-soft); color: var(--ds-risk); }
+.chip.accent { background: var(--ds-accent-soft); color: var(--ds-accent); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.dot.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 12px;
+  border-radius: 7px; border: 1px solid var(--ds-line-strong); background: var(--ds-surface); font-size: var(--ds-type-body); font-weight: 540; cursor: default;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.03); white-space: nowrap;
+}
+.btn:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.btn:hover { background: var(--ds-surface-2); }
+.btn:active { transform: translateY(0.5px); }
+.btn.primary { background: var(--ds-accent); border-color: transparent; color: var(--ds-on-action); }
+.btn.primary:hover { filter: brightness(1.07); }
+.btn.ghost { border-color: transparent; background: none; box-shadow: none; color: var(--ds-fg-2); }
+.btn.ghost:hover { background: var(--ds-line); color: var(--ds-fg); }
+.btn.sm { height: 24px; padding: 0 9px; font-size: var(--ds-type-label); }
+.btn.danger { color: var(--ds-risk); }
+.btn.danger:not(.ghost) { background: var(--ds-risk-soft); border-color: color-mix(in srgb, var(--ds-risk) 45%, transparent); }
+.btn.danger:hover { color: var(--ds-risk); background: color-mix(in srgb, var(--ds-risk) 17%, var(--ds-surface)); }
+.btn.danger-solid { background: var(--ds-risk); color: var(--ds-on-action); border-color: transparent; }
+.btn.danger-solid:hover { filter: brightness(1.07); }
+.icon-btn { width: 28px; padding: 0; }
+.btn.icon-btn { padding: 0; width: 28px; }
+.btn.sm.icon-btn { width: 24px; }
+.btn:disabled { opacity: 0.5; pointer-events: none; }
+
+.card { background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius); box-shadow: var(--ds-shadow); }
+.section-title { font-size: var(--ds-type-label); font-weight: 650; color: var(--ds-fg-3); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 10px; }
+.muted { color: var(--ds-fg-2); }
+.faint { color: var(--ds-fg-3); }
+.row { display: flex; align-items: center; gap: 8px; }
+.grow { flex: 1; min-width: 0; }
+
+.model-badge { display: inline-flex; align-items: center; gap: 6px; font-size: var(--ds-type-label); color: var(--ds-fg-2); white-space: nowrap; }
+.prov-mark { width: 16px; height: 16px; display: inline-grid; place-items: center; object-fit: contain; flex: none; color: var(--ds-fg-2); }
+
+.avatar { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; color: #fff; }
+.avatar.sm { width: 22px; height: 22px; border-radius: 6px; }
+.avatar.orchestrator { --avatar-ink: var(--ds-role-pm); }
+.avatar.lead { --avatar-ink: var(--ds-role-arch); }
+.avatar.implementor { --avatar-ink: var(--ds-role-eng); }
+.avatar.reviewer { --avatar-ink: var(--ds-role-other); }
+.avatar:is(.orchestrator, .lead, .implementor, .reviewer) { color: var(--avatar-ink); background: color-mix(in srgb, var(--avatar-ink) var(--ds-role-wash), transparent); }
+.avatar.you { background: var(--ds-surface-3); color: var(--ds-fg); font-weight: 650; font-size: 12px; }
+
+.toggle { width: 34px; height: 20px; border-radius: 10px; background: var(--ds-surface-3); border: 0; position: relative; flex: none; cursor: default; transition: background 0.15s; }
+.toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.18s cubic-bezier(.3,.7,.4,1); }
+.toggle.on { background: var(--ds-ok); }
+.toggle.on::after { transform: translateX(14px); }
+
+.seg { display: inline-flex; background: var(--ds-surface-2); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border: 0; background: none; padding: 3px 10px; border-radius: 6px; font-size: var(--ds-type-label); color: var(--ds-fg-2); cursor: default; }
+.seg-icon { display: inline-flex; color: var(--ds-fg-3); }
+.seg button.on .seg-icon { color: var(--ds-accent); }
+.seg button.on { background: var(--ds-surface); color: var(--ds-fg); box-shadow: 0 1px 2px rgba(0,0,0,0.12); font-weight: 560; }
+
+.select { appearance: none; height: 28px; border-radius: 7px; border: 1px solid var(--ds-line-strong); background: var(--ds-surface); padding: 0 26px 0 9px; font: inherit; font-size: var(--ds-type-body); color: var(--ds-fg);
+  background-image: linear-gradient(45deg, transparent 50%, var(--ds-fg-3) 50%), linear-gradient(135deg, var(--ds-fg-3) 50%, transparent 50%);
+  background-position: calc(100% - 13px) 12px, calc(100% - 9px) 12px; background-size: 4px 4px; background-repeat: no-repeat; }
+.input { height: 30px; border-radius: 7px; border: 1px solid var(--ds-line-strong); background: var(--ds-surface); padding: 0 10px; font: inherit; color: var(--ds-fg); outline: none; }
+:root[data-pointer-focus] select:focus { outline: none; }
+.input:focus, :root:not([data-pointer-focus]) .select:focus-visible, textarea:focus { border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-accent-soft); }
+
+.progress { height: 6px; border-radius: 3px; background: var(--ds-surface-3); overflow: hidden; }
+.progress > i { display: block; height: 100%; border-radius: 3px; background: var(--ds-accent); }
+.progress.green > i { background: var(--ds-ok); }
+.progress.amber > i { background: var(--ds-warn); }

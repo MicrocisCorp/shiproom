@@ -1,0 +1,21 @@
+/*
+  The screens' styles, in the order the cascade needs. Each file is one area of the app; later files
+  override earlier ones, so the order here is part of the styles. No file may pass 900 lines (pnpm guard).
+*/
+@import "./styles/shell.css" layer(components);
+@import "./styles/screens.css" layer(components);
+@import "./styles/editors.css" layer(components);
+@import "./styles/evidence.css" layer(components);
+@import "./styles/briefing-live.css" layer(components);
+@import "./styles/setup.css" layer(components);
+@import "./styles/catches.css" layer(components);
+@import "./styles/team-flow.css" layer(components);
+@import "./styles/permissions.css" layer(components);
+@import "./styles/type-scale.css" layer(components);
+@source ".";
+
+/* Navigation and actions share one pointer convention across the desktop screens. */
+:is(a[href], button:enabled, summary, [role="link"], [role="button"], .clickable, .cs, .file-row):not([aria-disabled="true"], .pane) {
+  cursor: pointer;
+}
+button:disabled, [aria-disabled="true"] { cursor: default; }

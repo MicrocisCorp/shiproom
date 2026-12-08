@@ -1,0 +1,15 @@
+node_modules
+dist
+# The engine's side of the desktop app, built from apps/desktop/host.
+apps/desktop/electron/host.cjs
+.DS_Store
+screenshots/*.tmp
+
+# Never include a private engine checkout in this source edition.
+/closed/
+
+.env
+.env.*
+!.env.example
+
+/release/
