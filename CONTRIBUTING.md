@@ -4,7 +4,7 @@ Individuals contributing on their own time and for their own noncommercial purpo
 
 ## Set up and run Shiproom end to end
 
-1. Install Git and Node.js 22.12 or newer in the 22.x line (the version used by CI). Install the pinned package manager with `npm install --global pnpm@11.0.8`. Check `node --version` and `pnpm --version`. On macOS, install the Xcode Command Line Tools with `xcode-select --install` if needed for the desktop development launcher. On Linux, run the desktop commands in a graphical session with Electron’s system libraries installed.
+1. Install Git and Node.js 22.22 or newer in the 22.x line (the version used by CI). Install the pinned package manager with `npm install --global pnpm@11.0.8`. Check `node --version` and `pnpm --version`. On macOS, install the Xcode Command Line Tools with `xcode-select --install` if needed for the desktop development launcher. On Linux, run the desktop commands in a graphical session with Electron’s system libraries installed.
 2. [Fork Shiproom](https://github.com/MicrocisCorp/shiproom/fork). Copy the HTTPS clone URL from **Code** on your fork. Replace YOUR-USERNAME below with your GitHub login.
 
    ```sh
