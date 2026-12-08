@@ -43,7 +43,11 @@ export function draft(shape: Shape, goal: string, engineer: string): Milestone[]
 
 // What the Project Lead says back to a message that is neither a request nor a change.
 export function replyTo(text: string, m: MissionState) {
-  if (/status|progress|how.*going|where are we|deadline/i.test(text)) return `We're **${Math.round(m.meta.progress * 100)}%** through the plan and projected to finish **${m.meta.projected}** against your **${m.meta.deadline}** deadline. ${m.decisions.filter((d) => !m.answers[d.id]).length} decision(s) are waiting on you.`;
+  const asksHowThingsAreGoing = text.split(/[\r\n\u2028\u2029]/).some(line => {
+    const how = line.search(/how/i);
+    return how >= 0 && /going/i.test(line.slice(how + 3));
+  });
+  if (asksHowThingsAreGoing || /status|progress|where are we|deadline/i.test(text)) return `We're **${Math.round(m.meta.progress * 100)}%** through the plan and projected to finish **${m.meta.projected}** against your **${m.meta.deadline}** deadline. ${m.decisions.filter((d) => !m.answers[d.id]).length} decision(s) are waiting on you.`;
   if (/pause|stop/i.test(text)) return "I can pause the whole team with **Pause team** at the top, or a single agent from the Agents tab. Nothing is lost either way.";
   return "Got it. I've routed that to the right agent and logged it. I'll come back to you here if it needs a decision.";
 }

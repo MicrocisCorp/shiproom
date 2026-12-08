@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import { OpenLink, Rich } from "./Rich";
 
 const html = (text: string) => renderToStaticMarkup(<Rich text={text} onLink={() => {}} />);
-const buttons = (s: string) => [...s.matchAll(/<button[^>]*>(.*?)<\/button>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
+function buttons(markup: string) {
+  return Array.from(markup.matchAll(/<button[^>]*>.*?<\/button>/g), ([button]) =>
+    Array.from(button.matchAll(/>([^<]+)</g), ([, text]) => text).join("")
+  );
+}
 
 describe("Rich", () => {
   it("leaves plain text alone", () => {
@@ -33,6 +37,11 @@ describe("Rich", () => {
     const out = html("[[Decide 2.4 in load.ts|need:d1]]");
     expect(out.match(/<button/g)).toHaveLength(1);
     expect(out).toContain("text-warn"); // something waiting on the owner reads in the attention colour
+  });
+  it("resumes formatting immediately after an explicit link containing markup markers", () => {
+    const out = html("[[open **plan|need:d1]]**done**");
+    expect(buttons(out)).toEqual(["open **plan"]);
+    expect(out).toContain('<span class="text-fg">done</span>');
   });
   it("only renders clickable references with an opener", () => {
     const withOpener = renderToStaticMarkup(<OpenLink value={() => {}}><Rich text="2.4" /></OpenLink>);
