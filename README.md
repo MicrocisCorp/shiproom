@@ -102,6 +102,8 @@ The standalone Project Lead and four scripted demo projects are available in thi
 
 Individual contributors can [fork Shiproom](https://github.com/MicrocisCorp/shiproom/fork) and [open a pull request](https://github.com/MicrocisCorp/shiproom/compare) to submit changes to the desktop app, provider adapters, documentation, tests, or role packs. To improve a reviewer, start with its rules and checklist in [packages/role-packs](packages/role-packs). Include an example of the behaviour your change improves. Community contributions are voluntary and unpaid, including when Microcis ships the work commercially. [Where to start](CONTRIBUTING.md#choose-a-first-contribution) · [Compensation and ownership](CONTRIBUTING.md#compensation-and-ownership)
 
-The [source-available licence](LICENSE.md) grants permission for personal noncommercial study and individual contributions. Commercial or organisational use, including internal trials, and redistribution beyond the contributor grant and GitHub’s platform rights require prior explicit written permission from Microcis LLC. [Request permission](COMMERCIAL-LICENSE.md)
+The [source-available licence](LICENSE.md) grants permission for personal noncommercial study and individual contributions. Commercial or organisational use of repository materials, including internal trials, and redistribution beyond the contributor grant and GitHub’s platform rights require prior explicit written permission from Microcis LLC. [Request permission](COMMERCIAL-LICENSE.md)
+
+You can use the official app at work during a covered trial or subscription. Reusing Shiproom source in another project or redistributing Shiproom, even for free, requires separate written permission from Microcis, subject to the source licence’s existing grants. See the [trial and subscription terms](https://www.shiproom.si/getting-started.html#workplace-use).
 
 Repository counts are a December 8, 2026 snapshot. Select a badge for the current GitHub figures.
