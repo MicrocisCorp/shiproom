@@ -2,14 +2,56 @@
 
 Individuals contributing on their own time and for their own noncommercial purposes may submit code, documentation, tests, and role-pack pull requests. The [licence](LICENSE.md) grants written permission to make a GitHub fork, develop and test a change locally, and send it back to the official Microcis repository. There is no application or advance approval for this workflow.
 
+## Set up and run Shiproom end to end
+
+1. Install Git and Node.js 22.12 or newer in the 22.x line (the version used by CI). Install the pinned package manager with `npm install --global pnpm@11.0.8`. Check `node --version` and `pnpm --version`. On macOS, install the Xcode Command Line Tools with `xcode-select --install` if needed for the desktop development launcher. On Linux, run the desktop commands in a graphical session with Electron’s system libraries installed.
+2. [Fork Shiproom](https://github.com/MicrocisCorp/shiproom/fork). Copy the HTTPS clone URL from **Code** on your fork. Replace YOUR-USERNAME below with your GitHub login.
+
+   ```sh
+   git clone https://github.com/YOUR-USERNAME/shiproom.git
+   cd shiproom
+   git remote add upstream https://github.com/MicrocisCorp/shiproom.git
+   git switch -c my-first-change
+   ```
+
+3. From the repository root, install the locked dependencies and launch the desktop demo. Allow network access for the initial downloads, including Electron on first launch. The demo runs with scripted data and requires no provider account, API key, environment file, or private repository.
+
+   ```sh
+   pnpm install --frozen-lockfile
+   pnpm demo
+   ```
+
+4. In the project sidebar, select **Atlas API migration**, then **Decisions**. Select **Move the deadline to Dec 6** and click **Go with “Move the deadline to Dec 6”**. Under **History**, find **Deadline for the v2 migration: Move the deadline to Dec 6**. Restarting the demo restores its sample data. Quit the app and press Ctrl+C in the terminal to stop its development server. If port 5317 is busy, stop the other Shiproom development server before relaunching.
+5. Make your change and run the checks below. The first command checks package boundaries and types, runs the test suite, and builds Shiproom. The second builds and launches Electron with a temporary profile, makes the Atlas choice above, verifies the history entry, and closes the app. A passing run prints **Passed: the desktop recorded the Atlas deadline choice in project history.** On headless Linux with Xvfb installed, use `xvfb-run -a pnpm test:e2e`.
+
+   ```sh
+   pnpm check
+   pnpm test:e2e
+   ```
+
+6. Review your changes with `git diff`. Stage the intended files, commit them, and run `git push -u origin my-first-change`. Open a PR from your branch to **MicrocisCorp/shiproom → main**. Include what changed, the commands you ran, and what you observed. [Review and assignment requirements](#maintainer-review)
+
 ## Choose a first contribution
 
-| Area | A useful first change | How to show it works |
-| --- | --- | --- |
-| [Role packs](packages/role-packs/src) | Improve one reviewer checklist item using a failure you have seen in practice. | Give an example that should pass and one that should trigger a review comment. |
-| [Provider adapters](packages/providers/src) | Handle a provider event or account state that Shiproom currently displays incorrectly. | Add a sanitised fixture or regression test beside the adapter. |
-| [Desktop screens](packages/screens/src) | Fix a keyboard, focus, resizing, or accessibility issue you can reproduce in the demo. | Give the steps in `pnpm demo` and show the before and after behaviour. |
-| [Scripted projects](packages/engine-scripted/src) | Create a sample decision that makes a real engineering trade-off easier to understand. | Explain how to find it in the demo and what the user can decide. |
+### Provider compatibility
+
+Run `pnpm test:providers`. The two adapters run the same six checks in total against simulated CLIs. To support another adapter, register a driver with the [shared test suite](packages/providers/src/compatibility.ts) in that adapter's test file. Start an actual adapter session with a fake process host, supply a partial response, implement cancellation and a dropped connection, and simulate an account refresh after sign-out. Follow the [Codex driver](packages/providers/src/codex/codex.test.ts) or [Claude driver](packages/providers/src/claude/claude.test.ts). Use invented event payloads. Run the focused command again and check that your new adapter increases the passing count by three.
+
+### Role packs
+
+Run `pnpm preview:role ux "Review keyboard navigation in the decision picker"`. It validates the registered packs and prints the selected role’s instructions and checklist beside your sample task. Edit the [reference reviewer](packages/role-packs/src/ui-reviewer.ts), or copy it, give the new pack a unique ID, and add it to the [role library](packages/role-packs/src/library.ts). Keep each check observable. For example, show how a reviewer would tell whether focus returns to the trigger after a dialog closes. Preview your pack by ID, then run `pnpm exec vitest run packages/role-packs`. In your PR, include one example that satisfies the check and one that should prompt a finding.
+
+### Demo decisions
+
+Run `pnpm preview:scenario atlas a1` to see the existing migration scenario. Run `pnpm preview:scenario atlas a1 move` to play that choice and print the history entry. Each run starts fresh.
+
+To contribute another Atlas decision, append an entry to the [scenario file](packages/engine-scripted/src/demo/scenarios/atlas.ts). Give it a unique ID, a kind, title, question, context, and at least two options. Each option needs an ID, label, detail, and trade-off. Set `recommended` to an option ID and state who raised the question, what it blocks, and how long it has been waiting. The numerical model is optional. Use fictional project data. The [public decision type](packages/protocol/src/project.ts) defines the fields.
+
+Preview your decision with its new ID and each option ID. Run `pnpm exec vitest run packages/engine-scripted/src/demo/scenarios`. The tests exercise each choice and check its recorded consequence. Open **Atlas API migration → Decisions** in `pnpm demo` to see your work in the app.
+
+### Desktop screens
+
+Reproduce a keyboard, focus, layout, or accessibility issue in the demo. Make the change in [the screens package](packages/screens/src), repeat the same steps, and include the before and after behaviour in your PR.
 
 All four areas work in the standalone checkout. The production coordinator is private. For substantial work, an issue describing the user problem and a proposed acceptance test gives maintainers a chance to confirm scope before you invest time.
 
