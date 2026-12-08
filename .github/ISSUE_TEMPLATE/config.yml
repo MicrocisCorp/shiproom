@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/MicrocisCorp/shiproom/security/advisories/new
+    about: Send sensitive security reports directly to maintainers.

@@ -1,0 +1,17 @@
+name: Improvement proposal
+description: Propose a change to a workflow, provider, role pack, or documentation.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Who encounters this problem, and when?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would success look like?
+      description: Give a concrete example that a maintainer can use to evaluate the change.
+    validations:
+      required: true

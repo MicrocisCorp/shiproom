@@ -21,6 +21,10 @@ Any paid engagement, bounty, or equity arrangement must be expressly agreed in a
 
 You retain any copyright you own in your submission until you sign a separate assignment. Microcis requires that assignment before merging an outside contribution and may include assigned work in commercial releases. You may request the proposed agreement before starting work.
 
+## Maintainer review
+
+The PR description must explain the change, record how it was verified, and acknowledge the contributor terms. Automated checks verify the form and run the build and tests. For every outside contribution, the maintainer must confirm privately that the signed assignment covers the contributor and submission before approving or merging. A checked box does not transfer copyright. Do not attach contracts, signatures, or personal contact details to an issue or PR.
+
 ## Submit a pull request
 
 1. Fork the repository and create a branch for one change. For a large change, an issue can help agree on the design first.

@@ -1,9 +1,10 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/wordmark-dark.svg">
-    <img src=".github/readme/wordmark-light.svg" width="480" alt="Shiproom — Ship with Confidence">
+    <img src=".github/readme/wordmark-light.svg" width="480" alt="Shiproom">
   </picture>
 </p>
+<p align="center">Ship with Confidence</p>
 
 <p align="center">
   <a href="https://github.com/MicrocisCorp/shiproom/graphs/contributors"><img src=".github/readme/badge-contributors.svg" alt="contributors: 1"></a>
@@ -50,11 +51,38 @@ Choose one of the four scripted projects to explore how a team works. Open **Cha
 
 Run `pnpm real`, open a local project, and select an installed, authenticated provider to work with the live Project Lead. Microcis maintains the production team coordinator privately.
 
+## What can I contribute to?
+
+```mermaid
+flowchart TB
+    subgraph publicRepo["Public · source-available under the Shiproom licence"]
+        Desktop["Desktop app and screens"]
+        Lead["Live Project Lead"]
+        Demo["Scripted demo and sample projects"]
+        Roles["Role packs and reviewer checklists"]
+        Adapters["Provider adapters and host interfaces"]
+        Desktop --> Lead
+        Desktop --> Demo
+        Roles --> Lead
+        Lead --> Adapters
+    end
+    Adapters --> Providers["External provider CLIs · each vendor’s own terms"]
+    subgraph privateRepo["Private · Microcis"]
+        Coordinator["Production team coordinator"]
+    end
+    Product["Microcis commercial desktop build"] --> Coordinator
+    Product --> Desktop
+```
+
+You can build and test the desktop app, Project Lead, and demo from this repository. The [source licence](LICENSE.md) permits individual contributions. Commercial use and redistribution beyond the contributor and GitHub platform grants require prior written permission. The production coordinator is maintained separately.
+
 ## Roadmap
 
 The standalone Project Lead and four scripted demo projects are available in this checkout. Suggestions for the desktop app, providers, and role packs are welcome through the [contribution guide](CONTRIBUTING.md).
 
 ## Contribute
+
+New here? [Pick a good first issue](https://github.com/MicrocisCorp/shiproom/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22). Each includes acceptance criteria and a way to test your change.
 
 Individual contributors can [fork Shiproom](https://github.com/MicrocisCorp/shiproom/fork) and [open a pull request](https://github.com/MicrocisCorp/shiproom/compare) to submit changes to the desktop app, provider adapters, documentation, tests, or role packs. To improve a reviewer, start with its rules and checklist in [packages/role-packs](packages/role-packs). Include an example of the behaviour your change improves. Community contributions are voluntary and unpaid, including when Microcis ships the work commercially. [Where to start](CONTRIBUTING.md#choose-a-first-contribution) · [Compensation and ownership](CONTRIBUTING.md#compensation-and-ownership)
 
