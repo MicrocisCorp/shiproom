@@ -1,23 +1,42 @@
-<img src="apps/desktop/public/shiproom.png" alt="Shiproom logo" width="88">
+<p align="center">
+  <img src=".github/readme/shiproom-banner.svg" width="100%" alt="Shiproom — Ship with Confidence">
+</p>
 
-# Shiproom
+<p align="center">
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/individual_PRs-welcome-146a56?style=flat-square" alt="Individual pull requests welcome"></a>
+  <a href="packages/role-packs"><img src="https://img.shields.io/badge/role_packs-explore-634b98?style=flat-square" alt="Explore role packs"></a>
+  <a href="#run-the-demo"><img src="https://img.shields.io/badge/desktop-Electron-27658a?style=flat-square" alt="Electron desktop app"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/licence-source--available-976120?style=flat-square" alt="Source-available licence"></a>
+</p>
 
-**Ship with Confidence**
+<p align="center">
+  <a href="#run-the-demo"><strong>Run the demo</strong></a> ·
+  <a href="#use-your-own-provider">Connect a provider</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a> ·
+  <a href="https://github.com/MicrocisCorp/shiproom-staging/issues">Report a bug</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
 
-Shiproom is a desktop control room for coding agents. Open a project on your computer, choose a provider, and work with the Project Lead using your existing provider account. A scripted demo lets you explore review rounds, decisions, and role packs. Microcis maintains the production team coordinator privately.
+## A desktop control room for coding agents
 
-**Desktop app** · **Coding agents** · **Agent Client Protocol** · **Source-available**
+Open a project, choose a provider, and tell your Project Lead what you want to build. Shiproom uses your existing provider account and brings the conversation, proposed work, and decisions into one desktop app.
 
-## Run locally
+[![A scripted Shiproom review showing the checks that passed and the one change still blocking a merge.](.github/readme/demo-review.png)](#run-the-demo)
 
-Install Node.js 22 or later and pnpm 11.0.8. From the repository root:
+## Run the demo
+
+Use Node.js 22 or later and pnpm 11.0.8. From the repository root, run:
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm demo
 ```
 
-Run `pnpm real` to use an installed and authenticated provider, or `pnpm check` to run the architecture checks, type checks, tests, and build.
+Choose one of the four scripted projects to explore how a team works. Open **Changes** to follow a review, **Decisions** to compare options, or **Team** to inspect a role’s checklist.
+
+## Use your own provider
+
+Run `pnpm real`, open a local project, and select an installed, authenticated provider to work with the live Project Lead. Microcis maintains the production team coordinator privately.
 
 ## Contribute
 
