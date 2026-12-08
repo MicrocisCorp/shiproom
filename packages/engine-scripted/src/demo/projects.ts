@@ -10,6 +10,7 @@ import { clone, uid } from "../runtime";
 import { atlasCatches, harborCatches, seedCatches } from "./catches";
 import { atlasChanges, lumenChanges as lumenRecords } from "./changes";
 import { changeSets as lumenChanges, decisions as lumenDecisions, feed, history as lumenHistory, milestones as lumenMilestones, missions, roles as lumenRoles } from "./lumen";
+import { atlasDecisions } from "./scenarios/atlas";
 import { branchCommits, projectCommits } from "./repo";
 
 function lumen(): MissionState {
@@ -54,7 +55,7 @@ function atlas(): MissionState {
 }
 function atlasSeed(): MissionState {
   return {
-    meta: missions.find((x) => x.id === "atlas")!, phase: "active",
+    meta: { ...missions.find((x) => x.id === "atlas")!, needsYou: atlasDecisions.length }, phase: "active",
     brief: {
       time: "14:10", title: "Heads up · the deadline is at risk",
       body: "At today's pace we finish !!Dec 6, 2 days late!!. [[One decision|need-first]] can hold **Dec 4**.",
@@ -67,34 +68,7 @@ function atlasSeed(): MissionState {
         terminal: [{ t: "prompt", s: "> Make the backfill commit in batches of 500" }, { t: "tool", s: "  ⎿ Edit jobs/backfill.py (+22 −9)" }, { t: "ok", s: "    ✓ 41 passed" }] }),
       roleFrom(T("qa"), { id: "qa", status: "idle", task: "Last: approved endpoint 18" }),
     ],
-    decisions: [{
-      id: "a1", kind: "deadline", title: "Deadline for the v2 migration", question: "The migration is projected 2 days late. What should give?",
-      context: "Billing customers are already on v2 through shadow traffic. Only the historical webhook backfill is behind; new webhooks already flow through v2.",
-      options: [
-        { id: "cut", label: "Ship Dec 4, backfill after", detail: "Cut over on time; finish the historical backfill by Dec 8 in the background.", tradeoff: "On time. Old webhook history is incomplete for 4 days." },
-        { id: "move", label: "Move the deadline to Dec 6", detail: "Finish everything before cutting over.", tradeoff: "Clean cutover. Two days later than promised." },
-        { id: "add", label: "Add a second engineer", detail: "Another agent takes the last 4 endpoints in parallel.", tradeoff: "May hold Dec 4. Uses about 20% more of your Claude window." },
-      ],
-      recommended: "cut", raisedBy: "Architect", blocks: "The cutover plan. Endpoint work continues.", waiting: "18 min", time: "13:52", urgent: true,
-      model: {
-        author: "Architect", basis: "backfill throughput from staging and the support log", baseline: "move", focus: "gap", headline: ["late", "gap", "affected", "usage"],
-        short: { cut: "Cut over Dec 4", move: "Move to Dec 6", add: "Second engineer" },
-        inputs: [
-          { id: "speed", label: "Backfill speed (rows per second)", value: 1900, min: 500, max: 20000, step: 100, format: "int", sweep: true },
-          { id: "rows", label: "Rows left to backfill (millions)", value: 120, min: 10, max: 400, step: 5, format: "int" },
-          { id: "hours", label: "Off-peak hours per day for the backfill", value: 8, min: 2, max: 24, step: 1, format: "int" },
-          { id: "customers", label: "Billing customers", value: 4200, min: 500, max: 50000, step: 100, format: "int", scale: "log" },
-          { id: "lookup", label: "Customers who look at old webhooks in a week", value: 6, min: 0, max: 40, step: 1, format: "pct" },
-        ],
-        metrics: [
-          { id: "late", label: "Late against Dec 4", perspective: "Time", format: "days", better: "lower", formula: { cut: "0", move: "2", add: "0.5" } },
-          { id: "gap", label: "Old webhook history incomplete", perspective: "User experience", format: "days", better: "lower", formula: { cut: "rows * 1000000 / (speed * 3600 * hours)", move: "0", add: "0" } },
-          { id: "affected", label: "Customers who may notice a gap", perspective: "Growth", format: "int", better: "lower", formula: { cut: "customers * lookup / 100 * min(1, gap / 7)", move: "0", add: "0" } },
-          { id: "usage", label: "Claude window used by this project", perspective: "Cost", format: "pct", better: "lower", formula: { cut: "41", move: "44", add: "61" } },
-          { id: "redo", label: "Re-checking history after cutover", perspective: "Long term", format: "days", better: "lower", formula: { cut: "0.5", move: "0", add: "0" } },
-        ],
-      },
-    }],
+    decisions: clone(atlasDecisions),
     answers: {}, discussions: {},
     events: [{ id: "e1", kind: "guard", time: "13:40", from: "Architect", title: "Deadline projection changed", body: "Backfill throughput dropped after the 10 million row mark. New projection: Dec 6." }],
     milestones: [

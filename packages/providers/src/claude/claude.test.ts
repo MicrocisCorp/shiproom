@@ -1,3 +1,4 @@
+import { providerCompatibility } from "../compatibility";
 import { describe, expect, it } from "vitest";
 import type { Child, Processes, SpawnOptions } from "@shiproom/host-port";
 import type { AgentEvent, SessionSpec } from "@shiproom/protocol";
@@ -340,4 +341,35 @@ describe("the Claude Code adapter", () => {
     spawned[0].options.onLine(line({ type: "control_request", request_id: "x", request: { subtype: "elicitation" } }));
     expect(JSON.parse(spawned[0].written.at(-1)!)).toMatchObject({ type: "control_response", response: { subtype: "error", request_id: "x" } });
   });
+});
+
+providerCompatibility({
+  async startTurn() {
+    const { processes, spawned } = machine();
+    const provider = claudeCode(processes);
+    await provider.detect();
+    const events: AgentEvent[] = [];
+    const agent = provider.start(spec, event => events.push(event));
+    agent.send("Hello");
+    const cli = spawned[0].options;
+    cli.onLine(init);
+    cli.onLine(start("partial"));
+    return {
+      events,
+      writePartial: text => cli.onLine(delta(0, text)),
+      cancel() {
+        agent.interrupt();
+        expect(JSON.parse(spawned[0].written.at(-1)!)).toMatchObject({ request: { subtype: "interrupt" } });
+        cli.onLine(result(0, { is_error: true }));
+      },
+      disconnect: () => cli.onExit(1, "Disconnected"),
+    };
+  },
+  async expireSignIn() {
+    const host = machine();
+    const provider = claudeCode(host.processes);
+    expect((await provider.detect()).signedIn).toBe(true);
+    host.processes.run = machine({ auth: { code: 1, out: '{"loggedIn":false}' } }).processes.run;
+    return provider.detect();
+  },
 });

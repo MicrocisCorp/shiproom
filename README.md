@@ -37,7 +37,7 @@ Open a project, choose a provider, and tell your Project Lead what you want to b
 
 ## Run the demo
 
-Use Node.js 22 or later and pnpm 11.0.8. From the repository root, run:
+Use Node.js 22.22 or newer in the 22.x line and pnpm 11.0.8. From the repository root, run:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -81,7 +81,9 @@ The standalone Project Lead and four scripted demo projects are available in thi
 
 ## Contribute
 
-New here? [Pick a good first issue](https://github.com/MicrocisCorp/shiproom/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22). Each includes acceptance criteria and a way to test your change.
+[Set up Shiproom and run your first end-to-end check](CONTRIBUTING.md#set-up-and-run-shiproom-end-to-end). Then try the [provider compatibility suite](CONTRIBUTING.md#provider-compatibility), [role-pack preview](CONTRIBUTING.md#role-packs), or [playable demo scenarios](CONTRIBUTING.md#demo-decisions).
+
+[Pick a good first issue](https://github.com/MicrocisCorp/shiproom/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22). Each includes acceptance criteria and a way to test your change.
 
 Individual contributors can [fork Shiproom](https://github.com/MicrocisCorp/shiproom/fork) and [open a pull request](https://github.com/MicrocisCorp/shiproom/compare) to submit changes to the desktop app, provider adapters, documentation, tests, or role packs. To improve a reviewer, start with its rules and checklist in [packages/role-packs](packages/role-packs). Include an example of the behaviour your change improves. Community contributions are voluntary and unpaid, including when Microcis ships the work commercially. [Where to start](CONTRIBUTING.md#choose-a-first-contribution) · [Compensation and ownership](CONTRIBUTING.md#compensation-and-ownership)
 
