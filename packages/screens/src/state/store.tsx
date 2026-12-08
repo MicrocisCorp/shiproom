@@ -58,9 +58,8 @@ function initial(ws: Workspace): UiState {
     view: (q.get("view") as View) ?? "briefing",
     settingsSection: q.get("section") ?? "providers",
     sheet: q.has("add") ? { kind: "add-agent" } : null,
-    // With no project there is nothing to show but the first run. With the demo projects, a launch that has
-    // never been set up starts with it too; a deep link goes where it points.
-    setup: !ws.missions.length ? "first-run" : q.has("new") ? "new-project" : q.has("first-run") || (ws.scripted && !deepLink && !onboarded.get()) ? "first-run" : null,
+    // An explicit demo opens its sample workspace even on a fresh install.
+    setup: !ws.missions.length ? "first-run" : q.has("new") ? "new-project" : q.has("first-run") || (ws.scripted && !ws.demo && !deepLink && !onboarded.get()) ? "first-run" : null,
     toast: null, focus: null, compose: null, opening: null,
   };
 }

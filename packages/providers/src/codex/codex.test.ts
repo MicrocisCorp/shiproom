@@ -1,3 +1,4 @@
+import { providerCompatibility } from "../compatibility";
 import { describe, expect, it } from "vitest";
 import type { Child, Processes, SpawnOptions } from "@shiproom/host-port";
 import type { AgentEvent, SessionSpec } from "@shiproom/protocol";
@@ -453,4 +454,31 @@ describe("the Codex adapter", () => {
     s.close();
     expect(events).toEqual([{ type: "closed", clean: false, why: "Codex isn't installed." }]);
   });
+});
+
+providerCompatibility({
+  async startTurn() {
+    const { events, session: agent, spawned } = await session();
+    agent.send("Hello");
+    const rpc = server(spawned[0]);
+    rpc.boot();
+    rpc.turn();
+    return {
+      events,
+      writePartial: text => rpc.note("item/agentMessage/delta", { itemId: "partial", delta: text }),
+      cancel() {
+        agent.interrupt();
+        expect(rpc.calls("turn/interrupt")).toHaveLength(1);
+        rpc.done("interrupted");
+      },
+      disconnect: () => spawned[0].options.onExit(1, "Disconnected"),
+    };
+  },
+  async expireSignIn() {
+    const host = machine();
+    const provider = codex(host.processes);
+    expect((await provider.detect()).signedIn).toBe(true);
+    host.processes.run = machine({ status: { code: 1, err: "Not logged in" } }).processes.run;
+    return provider.detect();
+  },
 });
