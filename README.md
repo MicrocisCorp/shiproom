@@ -1,13 +1,18 @@
 <p align="center">
-  <img src=".github/readme/shiproom-banner.svg" width="100%" alt="Shiproom — Ship with Confidence">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/wordmark-dark.svg">
+    <img src=".github/readme/wordmark-light.svg" width="480" alt="Shiproom">
+  </picture>
 </p>
+<p align="center"><strong>Ship with Confidence</strong></p>
 
 <p align="center">
-  <a href="https://github.com/MicrocisCorp/shiproom-staging/graphs/contributors"><img src="https://img.shields.io/badge/contributors-1-48a315?style=plastic" alt="1 contributor as of December 8, 2026"></a>
-  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/individual%20PRs-welcome-388e50?style=plastic" alt="Individual pull requests welcome"></a>
-  <a href="#run-the-demo"><img src="https://img.shields.io/badge/demo-4%20projects-147ba0?style=plastic" alt="4 scripted demo projects"></a>
-  <a href="https://github.com/MicrocisCorp/shiproom-staging/commits/main/"><img src="https://img.shields.io/badge/commit%20activity-view%20history-306eb5?style=plastic" alt="View live commit activity"></a>
-  <a href="https://github.com/MicrocisCorp/shiproom-staging/issues?q=is%3Aissue%20is%3Aclosed"><img src="https://img.shields.io/badge/issues-0%20closed-aa7b12?style=plastic" alt="0 closed issues as of December 8, 2026"></a>
+  <a href="https://github.com/MicrocisCorp/shiproom-staging/graphs/contributors"><img src=".github/readme/badge-contributors.svg" alt="contributors: 1"></a>
+  <a href="https://github.com/MicrocisCorp/shiproom-staging/forks"><img src=".github/readme/badge-forks.svg" alt="forks: 0"></a>
+  <a href="https://github.com/MicrocisCorp/shiproom-staging/stargazers"><img src=".github/readme/badge-stars.svg" alt="stars: 0"></a>
+  <a href="CONTRIBUTING.md"><img src=".github/readme/badge-prs.svg" alt="PRs: welcome"></a>
+  <a href="https://github.com/MicrocisCorp/shiproom-staging/commits/main/"><img src=".github/readme/badge-commits.svg" alt="commits: 4 in 30 days"></a>
+  <a href="https://github.com/MicrocisCorp/shiproom-staging/issues?q=is%3Aissue%20is%3Aclosed"><img src=".github/readme/badge-issues.svg" alt="issues: 0 closed"></a>
 </p>
 
 <p align="center">
@@ -19,11 +24,11 @@
   <a href="https://github.com/MicrocisCorp/shiproom-staging/issues/new"><strong>Bug reports</strong></a>
 </p>
 
+[![A scripted Shiproom review showing the checks that passed and the one change still blocking a merge.](.github/readme/demo-review.png)](#run-the-demo)
+
 ## Why Shiproom?
 
 Open a project, choose a provider, and tell your Project Lead what you want to build. Shiproom uses your existing provider account and brings the conversation, proposed work, and decisions into one desktop app.
-
-[![A scripted Shiproom review showing the checks that passed and the one change still blocking a merge.](.github/readme/demo-review.png)](#run-the-demo)
 
 ## Run the demo
 
