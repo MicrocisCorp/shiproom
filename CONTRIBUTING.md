@@ -22,7 +22,7 @@ Individuals contributing on their own time and for their own noncommercial purpo
    ```
 
 4. In the project sidebar, select **Atlas API migration**, then **Decisions**. Select **Move the deadline to Dec 6** and click **Go with “Move the deadline to Dec 6”**. Under **History**, find **Deadline for the v2 migration: Move the deadline to Dec 6**. Restarting the demo restores its sample data. Quit the app and press Ctrl+C in the terminal to stop its development server. If port 5317 is busy, stop the other Shiproom development server before relaunching.
-5. Make your change and run the checks below. The first command checks package boundaries and types, runs the test suite, and builds Shiproom. The second builds and launches Electron with a temporary profile, makes the Atlas choice above, verifies the history entry, and closes the app. A passing run prints **Passed: the desktop recorded the Atlas deadline choice in project history.** On headless Linux with Xvfb installed, use `xvfb-run -a pnpm test:e2e`.
+5. Make your change and run the checks below. The first command checks package boundaries and types, runs the test suite, and builds Shiproom. The second builds and launches Electron with a temporary profile, exercises all four demo projects, verifies decision history and milestone approval, and closes the app. A passing run prints **Passed all four desktop demo projects.** On headless Linux with Xvfb installed, use `xvfb-run -a pnpm test:e2e`.
 
    ```sh
    pnpm check
