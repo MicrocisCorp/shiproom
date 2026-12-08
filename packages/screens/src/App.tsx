@@ -305,7 +305,7 @@ function projectStatus(m: MissionState, { scripted, runsTeam }: { scripted: bool
 function HeaderFacts() {
   const { state, mission: m, dispatch, toast } = useStore();
   const st = projectStatus(m, state);
-  const pill = "inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-xs";
+  const detailButton = "inline-flex h-6 items-center gap-1.5 rounded-[1px] bg-surface-2 px-2 text-xs text-fg-2 hover:bg-surface-3";
   const open = useOpen();
   const briefing = () => dispatch({ type: "view", view: "briefing" });
   const go =
@@ -316,11 +316,11 @@ function HeaderFacts() {
     : { title: "Open the Briefing", run: briefing };
   return (
     <span className="project-facts flex min-w-0 items-center gap-2">
-      <button className="project-status h-6 shrink-0 text-xs text-fg-2 hover:text-fg hover:underline focus-visible:underline" onClick={go.run} title={go.title}>
+      <button className={`${detailButton} shrink-0 underline-offset-2 hover:underline focus-visible:underline`} onClick={go.run} title={go.title}>
         {st.heading}
       </button>
       {m.meta.health !== "done" && m.meta.deadline && (
-        <button className={`${pill} bg-surface-2 text-fg-2 hover:bg-surface-3`} onClick={() => dispatch({ type: "view", view: "plan" })} title="Open the plan">
+        <button className={detailButton} onClick={() => dispatch({ type: "view", view: "plan" })} title="Open the plan">
           <CalendarClock size={12} className="text-fg-3" />
           <span>Due <span className="text-fg">{m.meta.deadline}</span></span>
           {state.scripted && m.phase === "active" && <>
@@ -329,7 +329,7 @@ function HeaderFacts() {
           </>}
         </button>
       )}
-      <button className={`${pill} min-w-0 bg-surface-2 font-mono text-[12px] text-fg-2 hover:bg-surface-3`} title={`Open ${m.meta.repo} in Finder`}
+      <button className={`${detailButton} min-w-0 font-mono`} title={`Open ${m.meta.repo} in Finder`}
         onClick={() => {
           const open = state.scripted ? null : openerFor(m.meta.repo);
           if (!open) return toast(`In the real app this opens ${m.meta.repo} in Finder.`);
