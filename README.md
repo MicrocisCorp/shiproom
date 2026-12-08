@@ -94,6 +94,8 @@ The standalone Project Lead and four scripted demo projects are available in thi
 
 ## Contribute
 
+**Let’s ship the future of software together.**
+
 [Set up Shiproom and run your first end-to-end check](CONTRIBUTING.md#set-up-and-run-shiproom-end-to-end). Then try the [provider compatibility suite](CONTRIBUTING.md#provider-compatibility), [role-pack preview](CONTRIBUTING.md#role-packs), or [playable demo scenarios](CONTRIBUTING.md#demo-decisions).
 
 [Pick a good first issue](https://github.com/MicrocisCorp/shiproom/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22). Each includes acceptance criteria and a way to test your change.
