@@ -128,13 +128,28 @@ function segments(source: string) {
   return blocks;
 }
 
+function withoutPreviewComments(source: string) {
+  const visible: string[] = [];
+  let start = 0;
+  for (;;) {
+    const open = source.indexOf("<!--", start);
+    if (open < 0) break;
+    const close = source.indexOf("-->", open + 4);
+    if (close < 0) break;
+    visible.push(source.slice(start, open));
+    start = close + 3;
+  }
+  visible.push(source.slice(start));
+  return visible.join("");
+}
+
 function Field({ label, initial, onChange, onFocus }: FieldProps) {
   const id = useId();
   const parts = useMemo(() => segments(initial), [initial]);
   const changes = useRef<Record<number, string>>({});
   return <section className="spec-field"><div id={id} className="spec-label">{label}</div>
     {parts.map((part, i) => part.protected ?
-      <DocumentPreview key={i} source={part.raw.replace(/<!--[\s\S]*?-->/g, "")} /> :
+      <DocumentPreview key={i} source={withoutPreviewComments(part.raw)} /> :
       <WritingArea key={i} id={id} label={label} initial={part.raw} onFocus={onFocus} onChange={value => {
         changes.current[i] = value;
         onChange(parts.map((p, j) => changes.current[j] ?? p.raw).filter(v => v.trim()).join("\n\n"));

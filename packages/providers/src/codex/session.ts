@@ -44,7 +44,12 @@ const inProject = (path: string, folder: string) => (path.startsWith(`${folder}/
 export function trustedIn(projects: unknown, folder: string): boolean {
   if (!obj(projects)) return false;
   const windows = /^[a-z]:[\\/]/i.test(folder);
-  const key = (value: string) => (windows ? value.replaceAll("\\", "/") : value).replace(/\/+$/, "");
+  const key = (value: string) => {
+    const path = windows ? value.replaceAll("\\", "/") : value;
+    let end = path.length;
+    while (end > 0 && path[end - 1] === "/") end--;
+    return path.slice(0, end);
+  };
   const entries = new Map(Object.entries(projects).map(([path, value]) => [key(path), value]));
   let at = key(folder);
   while (at) {

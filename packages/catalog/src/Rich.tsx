@@ -69,7 +69,26 @@ function auto(text: string, onLink: OnLink | undefined, keyBase: string, inert =
 export function Rich({ text, onLink: given }: { text: string; onLink?: OnLink }) {
   const fromContext = useContext(OpenLink);
   const onLink = given ?? fromContext;
-  const parts = text.split(/(\[\[[^\]]+\]\]|\*\*[^*]+\*\*|\+\+[^+]+\+\+|!![^!]+!!)/g);
+  const parts: string[] = [];
+  const markers = /\[\[|\*\*[^*]+\*\*|\+\+[^+]+\+\+|!![^!]+!!/g;
+  let last = 0;
+  let closingBracket = -1;
+  let match: RegExpExecArray | null;
+  while ((match = markers.exec(text)) !== null) {
+    let end = match.index + match[0].length;
+    if (match[0] === "[[") {
+      if (closingBracket < end) {
+        closingBracket = text.indexOf("]", end);
+        if (closingBracket < 0) closingBracket = text.length;
+      }
+      if (closingBracket === end || text[closingBracket + 1] !== "]") continue;
+      end = closingBracket + 2;
+    }
+    parts.push(text.slice(last, match.index), text.slice(match.index, end));
+    last = end;
+    markers.lastIndex = end;
+  }
+  parts.push(text.slice(last));
   return (
     <>
       {parts.map((p, i) => {
