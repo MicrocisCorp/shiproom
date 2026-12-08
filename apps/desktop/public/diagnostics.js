@@ -4,7 +4,7 @@
   function startupIssue(message) {
     const panel = document.getElementById("startup");
     if (!panel) return;
-    panel.querySelector("span").textContent = message;
+    panel.querySelector("#startup-message").textContent = message;
     const retry = panel.querySelector("button");
     retry.hidden = false;
     retry.onclick = () => location.reload();

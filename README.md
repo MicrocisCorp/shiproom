@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/wordmark-dark.svg">
-    <img src=".github/readme/wordmark-light.svg" width="480" alt="Shiproom — Ship with Confidence">
+    <img src=".github/readme/wordmark-light.svg" width="400" alt="Shiproom — Ship with Confidence">
   </picture>
 </p>
 
@@ -36,6 +36,8 @@ In this 18-second scripted walkthrough, a reading app needs to work on a plane. 
 Open a project, choose a provider, and tell your Project Lead what you want to build. Shiproom uses your existing provider account and brings the conversation, proposed work, and decisions into one desktop app.
 
 ## Run the demo
+
+Get the [source ZIP](https://github.com/MicrocisCorp/shiproom/archive/refs/heads/main.zip) and extract it, or clone the repository with Git. Open a terminal inside the folder containing `pnpm-workspace.yaml`. For development, follow the [fork and setup guide](CONTRIBUTING.md#set-up-and-run-shiproom-end-to-end).
 
 Use Node.js 22.22 or newer in the 22.x line and pnpm 11.0.8. From the repository root, run:
 
@@ -75,11 +77,24 @@ flowchart TB
 
 You can build and test the desktop app, Project Lead, and demo from this repository. The [source licence](LICENSE.md) permits individual contributions. Commercial use and redistribution beyond the contributor and GitHub platform grants require prior written permission. The production coordinator is maintained separately.
 
+### Find your way around
+
+| If you want to change… | Start here |
+| --- | --- |
+| Desktop startup, device integration, or windows | [Desktop app](apps/desktop) |
+| What users see and do | [Screens](packages/screens/src) · [Shared design components](packages/design/src) |
+| How a decision is represented or compared | [Protocol](packages/protocol/src) · [Trade-off models](packages/tradeoff/src) |
+| How the Project Lead or offline demo behaves | [Standalone lead](packages/engine-solo/src) · [Scripted projects](packages/engine-scripted/src/demo) |
+| How a provider or reviewer works | [Provider adapters](packages/providers/src) · [Role packs](packages/role-packs/src) |
+| Package boundaries and dependency rules | [Architecture checks](tools/guard/rules.mjs) |
+
 ## Roadmap
 
-The standalone Project Lead and four scripted demo projects are available in this checkout. Suggestions for the desktop app, providers, and role packs are welcome through the [contribution guide](CONTRIBUTING.md).
+The standalone Project Lead and four scripted demo projects are available in this checkout. Two community challenges explore how owners can answer decisions away from the keyboard: [phone-sized decision review](https://github.com/MicrocisCorp/shiproom/issues/8) and [a voice meeting with the Project Lead](https://github.com/MicrocisCorp/shiproom/issues/9).
 
 ## Contribute
+
+**Let’s ship the future of software together.**
 
 [Set up Shiproom and run your first end-to-end check](CONTRIBUTING.md#set-up-and-run-shiproom-end-to-end). Then try the [provider compatibility suite](CONTRIBUTING.md#provider-compatibility), [role-pack preview](CONTRIBUTING.md#role-packs), or [playable demo scenarios](CONTRIBUTING.md#demo-decisions).
 

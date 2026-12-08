@@ -3,7 +3,7 @@ import { UpgradePrompt } from "./settings/Subscription";
 import { ConnectCli } from "./settings/ConnectCli";
 import type { MissionState } from "@shiproom/protocol";
 import { useState, useEffect, type CSSProperties, type ReactNode } from "react";
-import { Users, Trash2, RotateCcw, Plug, Info, Zap, Cpu, SlidersHorizontal, Shield, Mic, CalendarCheck, Check, ClipboardCheck, OctagonAlert, PencilRuler, TriangleAlert, ChevronLeft, ChevronRight, CircleDot, ClipboardPen, MessageCircle, MessageCircleQuestion, Pause, Play, Plus, Settings as SettingsIcon, Phone, CalendarClock, FolderGit2, PanelLeft, PanelRight, Hand } from "lucide-react";
+import { Users, Trash2, RotateCcw, Plug, Info, Zap, Cpu, SlidersHorizontal, Shield, Mic, CalendarCheck, Check, ClipboardCheck, OctagonAlert, PencilRuler, TriangleAlert, ChevronLeft, ChevronRight, CircleDot, ClipboardPen, MessageCircle, Pause, Play, Plus, Settings as SettingsIcon, Phone, CalendarClock, FolderGit2, PanelLeft, PanelRight, Hand } from "lucide-react";
 import type { View } from "@shiproom/protocol";
 import { useStore, type ToastKind } from "./state/store";
 import { talking, talkingWord } from "./parts/standing";
@@ -194,11 +194,12 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
           </>
         ) : (
           <>
-            <div className="topbar">
+            <div className="topbar project-topbar">
               <NavButtons />
-              <h1>{mission.meta.name}</h1>
-              <HeaderFacts />
-              <div className="spacer" />
+              <div className="project-heading">
+                <h1 title={mission.meta.name}>{mission.meta.name}</h1>
+                <HeaderFacts />
+              </div>
               {state.scripted && <span className="preview-banner"><CircleDot size={11} /> UI preview · mock data</span>}
               {mission.phase === "active" && (
                 <div className="flex shrink-0 items-center gap-3">
@@ -271,31 +272,30 @@ function NavButtons() {
 // right now, in this order: it is waiting for the owner (a first request, an approval), it is paused, it is
 // finished, or else how the work stands against the deadline.
 //   label, cls, icon: the sidebar's line, which has the "N need you" count beside it.
-//   chip, tone, chipIcon: the header's chip, which is alone, so it carries that count itself and turns amber
-//   whenever something is waiting for the owner, even on a project that is on track.
+//   heading: the compact status text below the project name.
 function projectStatus(m: MissionState, { scripted, runsTeam }: { scripted: boolean; runsTeam: boolean }) {
   const i = (n: ReactNode) => <span className="inline-grid shrink-0 place-items-center">{n}</span>;
-  const one = (label: string, cls: string, tone: string, icon: ReactNode) => ({ label, cls, icon: i(icon), chip: label, tone, chipIcon: i(icon) });
+  const one = (label: string, cls: string, icon: ReactNode) => ({ label, cls, icon: i(icon), heading: label });
   // With real agents a project with no plan is a conversation: nothing is waiting, unless an answer is on its way.
   // An agent that stopped to ask is waiting on the owner, whatever else is true of the project.
-  if (asking(m)) return one(asking(m) === 1 ? "Waiting for your approval" : `${asking(m)} approvals waiting`, "text-warn", "--ds-warn", <Hand size={11} />);
+  if (asking(m)) return one(asking(m) === 1 ? "Waiting for your approval" : `${asking(m)} approvals waiting`, "text-warn", <Hand size={11} />);
   const talk = talking(m, scripted);
-  if (talk) return talk === "answering" ? one(talkingWord(talk, runsTeam), "text-accent", "--ds-accent", <MessageCircle size={11} />) : one(talkingWord(talk, runsTeam), "text-fg-3", "--ds-fg-3", <MessageCircle size={11} />);
-  if (m.phase === "ready") return one("Waiting for your request", "text-warn", "--ds-warn", <MessageCircle size={11} />);
-  if (m.phase === "drafting") return one("Sizing your request", "text-accent", "--ds-accent", <PencilRuler size={11} />);
-  if (m.phase === "plan-review") return one("Waiting for your approval", "text-warn", "--ds-warn", <ClipboardCheck size={11} />);
-  if (m.paused) return one("Paused", "text-fg-3", "--ds-fg-3", <Pause size={11} />);
-  if (m.meta.health === "done") return { ...one("Shipped", "text-fg-3", "--ds-fg-3", <Check size={11} />), label: m.meta.projected };
+  if (talk) return talk === "answering" ? one(talkingWord(talk, runsTeam), "text-accent", <MessageCircle size={11} />) : one(talkingWord(talk, runsTeam), "text-fg-3", <MessageCircle size={11} />);
+  if (m.phase === "ready") return one("Waiting for your request", "text-warn", <MessageCircle size={11} />);
+  if (m.phase === "drafting") return one("Sizing your request", "text-accent", <PencilRuler size={11} />);
+  if (m.phase === "plan-review") return one("Waiting for your approval", "text-warn", <ClipboardCheck size={11} />);
+  if (m.paused) return one("Paused", "text-fg-3", <Pause size={11} />);
+  if (m.meta.health === "done") return { ...one("Shipped", "text-fg-3", <Check size={11} />), label: m.meta.projected };
   const n = openCount(m);
-  const needs = n ? ` · ${n} ${n === 1 ? "needs" : "need"} you` : "";
+  const needs = n ? ` · ${n} ${n === 1 ? "item" : "items"} to review` : "";
   const word = healthChip[m.meta.health].label;
   const due = m.meta.deadline ? `${word} · due ${m.meta.deadline}` : word;
   switch (m.meta.health) {
-    case "at-risk": return { ...one(due, "text-warn", "--ds-warn", <TriangleAlert size={11} />), chip: word + needs };
-    case "off-track": return { ...one(due, "text-risk", "--ds-risk", <OctagonAlert size={11} />), chip: word + needs };
+    case "at-risk": return { ...one(due, "text-warn", <TriangleAlert size={11} />), heading: word + needs };
+    case "off-track": return { ...one(due, "text-risk", <OctagonAlert size={11} />), heading: word + needs };
     default: return {
       label: due, cls: "text-fg-2", icon: i(<CalendarCheck size={11} className="text-ok" />),
-      chip: word + needs, tone: n ? "--ds-warn" : "--ds-ok", chipIcon: i(n ? <MessageCircleQuestion size={11} /> : <CalendarCheck size={11} />),
+      heading: word + needs,
     };
   }
 }
@@ -305,8 +305,7 @@ function projectStatus(m: MissionState, { scripted, runsTeam }: { scripted: bool
 function HeaderFacts() {
   const { state, mission: m, dispatch, toast } = useStore();
   const st = projectStatus(m, state);
-  const pill = "inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-xs";
-  // The chip is a button, and it goes to whatever its words are about.
+  const detailButton = "inline-flex h-6 items-center gap-1.5 rounded-[1px] bg-surface-2 px-2 text-xs text-fg-2 hover:bg-surface-3";
   const open = useOpen();
   const briefing = () => dispatch({ type: "view", view: "briefing" });
   const go =
@@ -316,22 +315,21 @@ function HeaderFacts() {
     : m.phase === "active" && !m.paused && openCount(m) > 0 ? { title: "Go to the first thing that needs you", run: () => { briefing(); open("need-first"); } }
     : { title: "Open the Briefing", run: briefing };
   return (
-    <span className="ml-1 flex min-w-0 items-center gap-2">
-      <button className={`${pill} shrink-0 whitespace-nowrap`} onClick={go.run} title={go.title}
-        style={{ background: `color-mix(in srgb, var(${st.tone}) 14%, transparent)`, color: `color-mix(in srgb, var(${st.tone}) 75%, var(--ds-fg))` }}>
-        {st.chipIcon}{st.chip}
+    <span className="project-facts flex min-w-0 items-center gap-2">
+      <button className={`${detailButton} shrink-0 underline-offset-2 hover:underline focus-visible:underline`} onClick={go.run} title={go.title}>
+        {st.heading}
       </button>
       {m.meta.health !== "done" && m.meta.deadline && (
-        <button className={`${pill} bg-surface-2 text-fg-2 hover:bg-surface-3`} onClick={() => dispatch({ type: "view", view: "plan" })} title="Open the plan">
+        <button className={detailButton} onClick={() => dispatch({ type: "view", view: "plan" })} title="Open the plan">
           <CalendarClock size={12} className="text-fg-3" />
           <span>Due <span className="text-fg">{m.meta.deadline}</span></span>
           {state.scripted && m.phase === "active" && <>
-            <span className="text-fg-3">·</span><span><span className="text-fg">{m.meta.daysLeft}</span> days left</span>
-            <span className="text-fg-3">·</span><span>expected <span className={m.meta.health === "at-risk" || m.meta.health === "off-track" ? "text-warn" : "text-fg"}>{m.meta.projected}</span></span>
+            <span className="schedule-detail text-fg-3">·</span><span className="schedule-detail"><span className="text-fg">{m.meta.daysLeft}</span> days left</span>
+            <span className="schedule-detail text-fg-3">·</span><span className="schedule-detail">expected <span className={m.meta.health === "at-risk" || m.meta.health === "off-track" ? "text-warn" : "text-fg"}>{m.meta.projected}</span></span>
           </>}
         </button>
       )}
-      <button className={`${pill} min-w-0 bg-surface-2 font-mono text-[12px] text-fg-2 hover:bg-surface-3`} title={`Open ${m.meta.repo} in Finder`}
+      <button className={`${detailButton} min-w-0 font-mono`} title={`Open ${m.meta.repo} in Finder`}
         onClick={() => {
           const open = state.scripted ? null : openerFor(m.meta.repo);
           if (!open) return toast(`In the real app this opens ${m.meta.repo} in Finder.`);

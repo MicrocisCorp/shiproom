@@ -194,7 +194,7 @@ export function reduce(s: State, a: Action): State {
       // nothing changes, here and in every case below.
       const d = m.decisions.find((x) => x.id === a.id);
       const o = d?.options.find((x) => x.id === a.option);
-      if (!d || !o) return m;
+      if (!d || !o || Object.hasOwn(m.answers, d.id)) return m;
       if (d.kind === "review") return reviewDecided(m, d, a.option as OwnerCall);
       const milestones = m.milestones.map((ms) => ({ ...ms, tasks: ms.tasks.map((t) => (t.state === "blocked" && t.waitsOn?.decision === d.id ? { ...t, state: "todo" as const, note: `Decided: ${o.label}`, waitsOn: undefined } : t)) }));
       const changes = m.changes.map((c) => (m.meta.id === "lumen" && d.id === "d7" && c.task.startsWith("3.1") ? { ...c, status: "decided" as const, summary: `You chose ${o.label}. The Full-Stack Engineer starts it next.`, reviewedBy: [`You decided: ${o.label}`], branch: "shiproom/3.1-offline-storage", worktree: "~/.shiproom/worktrees/lumen/3.1-offline-storage" } : c));

@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 188" width="600" height="188"><title>Shiproom — Ship with Confidence</title><g transform="translate(5 0)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 506 150" width="506" height="150">
+  <title>Shiproom — Ship with Confidence</title>
+  <g transform="translate(-5 8) scale(1.08)">
   <defs>
     <linearGradient id="g" x1="0%" y1="0%" x2="84%" y2="100%">
       <stop offset="0" stop-color="#42B0C0"/>
@@ -17,6 +19,9 @@
   <path d="m54 66 7 6-7 6" fill="none" stroke="#134856" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M69 78h9" fill="none" stroke="#134856" stroke-width="4.5" stroke-linecap="round"/>
   <circle cx="44" cy="35" r="3" fill="#FFD080"/>
-</g><text x="145" y="97" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="96" textLength="438" lengthAdjust="spacingAndGlyphs" fill="#142931">Shiproom</text>
-<text x="300" y="170" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="56" font-weight="400" fill="#245764">Ship with Confidence</text>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="139" y="78" font-size="82" font-weight="700" letter-spacing="-3" fill="#142931">Shiproom</text>
+    <text x="140" y="134" font-size="38" font-weight="400" fill="#525860">Ship with Confidence</text>
+  </g>
 </svg>
