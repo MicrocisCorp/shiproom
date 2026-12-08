@@ -194,11 +194,12 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
           </>
         ) : (
           <>
-            <div className="topbar">
+            <div className="topbar project-topbar">
               <NavButtons />
-              <h1>{mission.meta.name}</h1>
-              <HeaderFacts />
-              <div className="spacer" />
+              <div className="project-heading">
+                <h1 title={mission.meta.name}>{mission.meta.name}</h1>
+                <HeaderFacts />
+              </div>
               {state.scripted && <span className="preview-banner"><CircleDot size={11} /> UI preview · mock data</span>}
               {mission.phase === "active" && (
                 <div className="flex shrink-0 items-center gap-3">
@@ -316,7 +317,7 @@ function HeaderFacts() {
     : m.phase === "active" && !m.paused && openCount(m) > 0 ? { title: "Go to the first thing that needs you", run: () => { briefing(); open("need-first"); } }
     : { title: "Open the Briefing", run: briefing };
   return (
-    <span className="ml-1 flex min-w-0 items-center gap-2">
+    <span className="project-facts flex min-w-0 items-center gap-2">
       <button className={`${pill} shrink-0 whitespace-nowrap`} onClick={go.run} title={go.title}
         style={{ background: `color-mix(in srgb, var(${st.tone}) 14%, transparent)`, color: `color-mix(in srgb, var(${st.tone}) 75%, var(--ds-fg))` }}>
         {st.chipIcon}{st.chip}
@@ -326,8 +327,8 @@ function HeaderFacts() {
           <CalendarClock size={12} className="text-fg-3" />
           <span>Due <span className="text-fg">{m.meta.deadline}</span></span>
           {state.scripted && m.phase === "active" && <>
-            <span className="text-fg-3">·</span><span><span className="text-fg">{m.meta.daysLeft}</span> days left</span>
-            <span className="text-fg-3">·</span><span>expected <span className={m.meta.health === "at-risk" || m.meta.health === "off-track" ? "text-warn" : "text-fg"}>{m.meta.projected}</span></span>
+            <span className="schedule-detail text-fg-3">·</span><span className="schedule-detail"><span className="text-fg">{m.meta.daysLeft}</span> days left</span>
+            <span className="schedule-detail text-fg-3">·</span><span className="schedule-detail">expected <span className={m.meta.health === "at-risk" || m.meta.health === "off-track" ? "text-warn" : "text-fg"}>{m.meta.projected}</span></span>
           </>}
         </button>
       )}
