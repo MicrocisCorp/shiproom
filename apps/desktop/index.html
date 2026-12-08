@@ -7,11 +7,36 @@
     <link rel="icon" href="./favicon.png?v=86" type="image/png" sizes="32x32" />
     <link rel="icon" href="./favicon-16.png?v=86" type="image/png" sizes="16x16" />
     <script src="./diagnostics.js"></script>
+    <style>
+      #startup {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        padding: 24px;
+        text-align: center;
+        color-scheme: light dark;
+        background: light-dark(#fafcfc, #10191d);
+        color: light-dark(#142931, #f2f7fa);
+        font: 400 15px/1.5 system-ui, sans-serif;
+      }
+      #startup strong { font-size: 36px; line-height: 1.2; letter-spacing: -0.035em; }
+      #startup-message { margin: 8px 0 0; color: light-dark(#465e65, #b6c8cc); }
+      #startup button { margin-top: 16px; padding: 6px 14px; }
+    </style>
     <title>Shiproom — Ship with Confidence</title>
   </head>
   <body>
     <!-- Shown until the app has an engine to draw from, which with real agents takes a moment. -->
-    <div id="root"><div id="startup" role="status" style="position:fixed;inset:0;margin:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font:500 14px system-ui,sans-serif;color:#8a8a8a"><span>Starting Shiproom…</span><button type="button" hidden>Retry startup</button></div></div>
+    <div id="root">
+      <div id="startup">
+        <img src="./shiproom.svg" width="80" height="80" alt="" />
+        <strong>Shiproom</strong>
+        <p id="startup-message" role="status">Loading workspace…</p>
+        <button type="button" hidden>Retry startup</button>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
