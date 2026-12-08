@@ -16,7 +16,7 @@ jobs:
   check:
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -29,7 +29,7 @@ jobs:
           node-version: 22
       - run: pnpm install --frozen-lockfile
       - name: Check workspace
-        if: runner.os == 'Linux'
+        if: runner.os != 'Windows'
         run: pnpm check
       - name: Check Windows build
         if: runner.os == 'Windows'
