@@ -55,8 +55,8 @@ const DEV_URL = distribution ? undefined : process.env.SHIPROOM_DEV_URL;
 const DEMO = process.env.SHIPROOM_DEMO === "1";
 const REAL = !DEMO && (!DEV_URL || process.env.SHIPROOM_ENGINE === "real");
 const paid = require("../package.json").shiproomPaidTeam === true;
-const billing = require("./billing.cjs").subscription({ version:app.getVersion(), file: path.join(app.getPath("userData"), "subscription.bin"),
-  safeStorage: require("electron").safeStorage, clipboard: require("electron").clipboard, shell, live: require("../package.json").shiproomLiveBilling === true });
+const billing = paid ? require("./billing.cjs").subscription({ version:app.getVersion(), file: path.join(app.getPath("userData"), "subscription.bin"),
+  safeStorage: require("electron").safeStorage, clipboard: require("electron").clipboard, shell, live: require("../package.json").shiproomLiveBilling === true }) : null;
 const ENGINE = "shiproom:engine";
 
 // The folders the owner picked in the system's dialog since the app opened. A project can be made in these only.
@@ -166,7 +166,7 @@ handle("shiproom:open-sample", async event => {
 });
 
 handle("shiproom:billing", async (event, op, input) => {
-  if (!ownPage(event) || !REAL) throw new Error("Billing is available in the desktop app.");
+  if (!ownPage(event) || !REAL || !billing) throw new Error("Billing is available in the desktop app.");
   if (process.mas) return storePurchase(op,input);
   return billing.action(op, input);
 });
@@ -549,7 +549,7 @@ app.whenReady().then(() => {
   if(process.mas){ projectBookmarks=require("./store-bookmarks.cjs").bookmarks(app,path.join(app.getPath("userData"),"project-bookmarks.json"));app.on("will-quit",()=>projectBookmarks.close()); }
   if (REAL && packagedBuild) {
     const sample=()=>reporting.sampleActivity(Boolean(BrowserWindow.getFocusedWindow()) && powerMonitor.getSystemIdleTime()<60);
-    const checkIn=()=>{reporting.reportActivity();void billing.reportOpen(reporting.activity()).then(country=>{if(country!==undefined)reporting.setRegion(country);});};
+    const checkIn=()=>{reporting.reportActivity();void billing?.reportOpen(reporting.activity()).then(country=>{if(country!==undefined)reporting.setRegion(country);});};
     sample();
     setInterval(sample,15000).unref();
     powerMonitor.on("suspend",()=>reporting.sampleActivity(false));

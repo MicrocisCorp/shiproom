@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 // interface a caller would, so a package's tests are also the examples of how to use it.
 export default defineConfig({
   test: {
-    include: ["apps/desktop/host/**/*.test.ts", "packages/*/src/**/*.test.{ts,tsx}", "tools/**/*.test.mjs"],
+    include: ["apps/desktop/host/**/*.test.ts", "packages/*/src/**/*.test.{ts,tsx}", "tools/**/*.test.mjs", "closed/team/src/**/*.test.{ts,tsx}"],
     environment: "node",
   },
 });

@@ -65,10 +65,11 @@ async function check() {
     await until(selected + '?.innerText.includes("New session")');
     const session = workspace.missions.find(m => m.sessionParent === "original");
     assert.ok(session.checkout && fs.existsSync(host.projectFolder(session.meta.id)));
-    assert.equal(workspace.runsTeam, false, "The public desktop runs the standalone Project Lead");
+    const expectTeam = process.env.SHIPROOM_EXPECT_TEAM === "1";
+    assert.equal(workspace.runsTeam, expectTeam, "The host must match the edition under test");
     const tabs = '.tabs [role=tab]';
     const names = await js('Array.from(document.querySelectorAll(' + JSON.stringify(tabs) + '), b => b.childNodes[0].textContent.trim())');
-    assert.deepEqual(names, ["Briefing", "Team"]);
+    assert.deepEqual(names, expectTeam ? ["Briefing", "Team", "Changes", "Plan and Specs", "Decisions", "Catches"] : ["Briefing", "Team"]);
     for (let i = 0; i < names.length; i++) {
       const tab = 'document.querySelectorAll(' + JSON.stringify(tabs) + ')[' + i + ']';
       await js(tab + ".click()");
@@ -82,7 +83,7 @@ async function check() {
     assert.equal(host.projectFolder("original"), repo);
     assert.equal(workspace.missions.length, 2);
     assert.deepEqual(errors, []);
-    console.log("Verified session creation, standalone Project Lead navigation, isolated checkout and restart with the built desktop host.");
+    console.log("Verified session creation, edition-specific navigation, isolated checkout and restart with the built desktop host.");
   } finally {
     await host?.stop();
     win.destroy();
