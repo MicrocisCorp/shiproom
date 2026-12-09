@@ -1,6 +1,6 @@
 import type { Clock } from "@shiproom/host-port";
 
-export { nodeGit } from "./git";
+export { nodeGit, sessionWorktrees } from "./git";
 export { fileLogs } from "./logs";
 export { nodeToolServer } from "./mcp";
 export { nodeProcesses } from "./processes";

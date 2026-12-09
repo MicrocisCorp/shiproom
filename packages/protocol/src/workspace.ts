@@ -9,6 +9,8 @@ import type { MissionState, Rule } from "./project";
 export interface Notice { id: number; text: string }
 
 export interface Workspace {
+  sessionsEnabled?: boolean;
+  sessionJobs?: string[];
   missions: MissionState[]; // the owner's projects, newest first
   open: string; // the project the owner last looked at, so a relaunch returns there ("" when there is none)
   teamSpeed?: import("./session").TeamSpeed;

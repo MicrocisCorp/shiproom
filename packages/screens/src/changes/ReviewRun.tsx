@@ -85,7 +85,7 @@ export function ReviewRun({ csId, compact }: { csId: string; compact?: boolean }
               <ChevronRight size={13} className="shrink-0 text-fg-3 transition group-open:rotate-90" />
               {role && <RoleAvatar role={{ id: role.templateId ?? role.id, kind: role.kind }} bare />}
               <span className="text-fg"><MemberLabel title={r.title} role={role} model={r.model} /></span>
-              <span className={`ml-auto ${r.state === "done" && rv.ran.includes(r.roleId) ? "group-open:hidden" : ""} ${pending ? "text-warn" : line.state === "fail" ? "text-risk" : line.state === "pass" && !compact ? "text-ok" : "text-fg-2"}`}>{pending ? "Awaiting your answer" : line.text}</span>
+              <span className={`ml-auto ${r.state === "done" && rv.ran.includes(r.roleId) ? "group-open:hidden" : ""} ${pending ? "text-waiting" : line.state === "fail" ? "text-risk" : line.state === "pass" && !compact ? "text-ok" : "text-fg-2"}`}>{pending ? "Awaiting your answer" : line.text}</span>
             </summary>
               <ul className={compact ? "list-none" : "list-none pb-1.5"}>
                 {r.checks.filter((c) => c.state !== "skip").sort((a, b) => Number(b.state === "fail") - Number(a.state === "fail")).map((c) => (

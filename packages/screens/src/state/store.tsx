@@ -25,7 +25,7 @@ interface UiState {
   setup: "first-run" | "new-project" | null;
   toast: { text: string; kind: ToastKind } | null;
   compose: { text: string; at: number } | null;
-  focus: { kind: "task" | "milestone" | "briefing-entry" | "file" | "branch" | "agent"; value: string; at: number } | null;
+  focus: { kind: "decision" | "task" | "milestone" | "briefing-entry" | "file" | "branch" | "agent"; value: string; at: number } | null;
   // A project the owner has just asked for. It opens when the engine has it, which with an engine in another
   // process is a moment later; until then what was on screen stays.
   opening: string | null;
@@ -39,7 +39,7 @@ type UiAction =
   | { type: "view"; view: View; section?: string }
   | { type: "toast"; text: string | null; kind?: ToastKind }
   | { type: "compose"; text: string }
-  | { type: "focus"; kind: "task" | "milestone" | "briefing-entry" | "file" | "branch" | "agent"; value: string; view: View }
+  | { type: "focus"; kind: "decision" | "task" | "milestone" | "briefing-entry" | "file" | "branch" | "agent"; value: string; view: View }
   | { type: "sheet"; sheet: Sheet | null }
   | { type: "setup"; mode: UiState["setup"] };
 // A command as a screen sends it: it is about the project on screen unless it names another. Where the owner
@@ -66,7 +66,7 @@ function initial(ws: Workspace): UiState {
 
 function reduce(s: UiState, a: Action, ws: Workspace): UiState {
   switch (a.type) {
-    case "select-mission": return { ...s, focus: null, currentId: a.id, view: s.view === "settings" ? "briefing" : s.view };
+    case "select-mission": return { ...s, opening: null, sheet: null, compose: null, focus: null, currentId: a.id, view: s.view === "settings" ? "briefing" : s.view };
     case "view": return { ...s, view: a.view, focus: null, settingsSection: a.section ?? s.settingsSection };
     case "toast": return { ...s, toast: a.text ? { text: a.text, kind: a.kind ?? "info" } : null };
     case "compose": return { ...s, view: "briefing", compose: { text: a.text, at: Date.now() } };
@@ -75,7 +75,8 @@ function reduce(s: UiState, a: Action, ws: Workspace): UiState {
     // Setup can only be left when there is a project to go to.
     case "setup": return !a.mode && !ws.missions.length ? s : { ...s, setup: a.mode, sheet: null };
     // A history entry from before the first project was created names no project: stay on the current one.
-    case "restore": return { ...s, currentId: ws.missions.some((m) => m.meta.id === a.nav.mission) ? a.nav.mission : s.currentId, view: a.nav.view, settingsSection: a.nav.section ?? s.settingsSection, focus: a.nav.focus ? { ...a.nav.focus, at: Date.now() } : null, sheet: null };
+    case "restore": return { ...s, opening: null, compose: null, currentId: ws.missions.some((m) => m.meta.id === a.nav.mission) ? a.nav.mission : s.currentId, view: a.nav.view, settingsSection: a.nav.section ?? s.settingsSection, focus: a.nav.focus ? { ...a.nav.focus, at: Date.now() } : null, sheet: null };
+    case "create-session":
     case "create-mission": return { ...s, opening: a.id };
     default: return s;
   }
@@ -86,7 +87,7 @@ function reduce(s: UiState, a: Action, ws: Workspace): UiState {
 function settle(s: UiState, ws: Workspace): UiState {
   if (!ws.missions.length) return s.setup === "first-run" && !s.currentId && (!s.sheet || s.sheet.kind === "add-cli") ? s : { ...s, currentId: "", view: "briefing", setup: "first-run", sheet: null };
   // A new project opens on its Briefing, and setup is over.
-  if (s.opening && ws.missions.some((m) => m.meta.id === s.opening)) return { ...s, currentId: s.opening, view: "briefing", sheet: null, setup: null, opening: null };
+  if (s.opening && ws.missions.some((m) => m.meta.id === s.opening)) return { ...s, currentId: s.opening, compose: null, focus: null, view: "briefing", sheet: null, setup: null, opening: null };
   if (ws.missions.some((m) => m.meta.id === s.currentId)) return s;
   return { ...s, currentId: ws.missions.find((m) => m.meta.id === ws.open)?.meta.id ?? ws.missions[0].meta.id };
 }
@@ -104,8 +105,7 @@ export function StoreProvider({ engine, children }: { engine: Engine; children: 
   const ws = useSyncExternalStore(engine.subscribe, engine.snapshot);
   const [raw, setUi] = useState(() => initial(engine.snapshot()));
   const ui = useMemo(() => settle(raw, ws), [raw, ws]);
-  const current = useRef(ui.currentId);
-  current.current = ui.currentId;
+  const currentId = ui.currentId;
   // Once a new project has opened, that is where the owner is: whatever they do next starts from there.
   const asked = useRef(false);
   useEffect(() => {
@@ -117,14 +117,15 @@ export function StoreProvider({ engine, children }: { engine: Engine; children: 
   const dispatch = useCallback((a: Action) => {
     // One project is asked for at a time: a second click while the first is on its way makes no second project.
     if (a.type === "create-mission") { if (asked.current) return; asked.current = true; }
-    if (isCommand(a)) engine.send((needsProject(a.type) && !("project" in a && a.project) ? { ...a, project: current.current } : a) as Command);
+    if (isCommand(a)) engine.send((needsProject(a.type) && !("project" in a && a.project) ? { ...a, project: currentId } : a) as Command);
     setUi((s) => reduce(s, a, engine.snapshot()));
-  }, [engine]);
+  }, [engine, currentId]);
   useEffect(() => window.shiproom?.onNotification?.(target => {
     if (!engine.snapshot().missions.some(m => m.meta.id === target.project)) return;
     dispatch({ type: "setup", mode: null });
     dispatch({ type: "select-mission", id: target.project });
-    dispatch({ type: "view", view: target.view });
+    if (target.decision) dispatch({ type: "focus", kind: "decision", view: "decisions", value: target.decision });
+    else dispatch({ type: "view", view: target.view });
   }), [engine, dispatch]);
   const toast = useCallback((text: string, kind?: ToastKind) => dispatch({ type: "toast", text, kind }), [dispatch]);
 
@@ -166,7 +167,7 @@ export function StoreProvider({ engine, children }: { engine: Engine; children: 
   const go = useCallback((d: -1 | 1) => navHistory.go(d), []);
   const nav = useMemo(() => ({ ...navState, go }), [navState, go]);
 
-  const state = useMemo<AppState>(() => ({ ...ui, missions: ws.missions, autonomy: ws.autonomy, teamSpeed: ws.teamSpeed, providerModes: ws.providerModes, templates: ws.templates, providers: ws.providers, models: ws.models, demo: ws.demo, scripted: ws.scripted, runsTeam: ws.runsTeam }), [ui, ws]);
+  const state = useMemo<AppState>(() => ({ ...ui, sessionsEnabled: ws.sessionsEnabled, sessionJobs: ws.sessionJobs, missions: ws.missions, autonomy: ws.autonomy, teamSpeed: ws.teamSpeed, providerModes: ws.providerModes, templates: ws.templates, providers: ws.providers, models: ws.models, demo: ws.demo, scripted: ws.scripted, runsTeam: ws.runsTeam }), [ui, ws]);
   // There is no current project until the first one is created. Only the first run is on screen then (App),
   // and it never reads this.
   const mission = ws.missions.find((m) => m.meta.id === ui.currentId)!;

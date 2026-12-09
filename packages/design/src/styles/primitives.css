@@ -2,6 +2,7 @@
 /* ---------- primitives ---------- */
 .chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 11px; font-size: var(--ds-type-label); font-weight: 560; background: var(--ds-surface-2); color: var(--ds-fg-2); white-space: nowrap; }
 .chip.green { background: var(--ds-ok-soft); color: var(--ds-ok); }
+.chip.waiting { background: color-mix(in srgb, var(--ds-waiting) 10%, transparent); color: var(--ds-waiting); }
 .chip.amber { background: var(--ds-warn-soft); color: var(--ds-warn); }
 .chip.red { background: var(--ds-risk-soft); color: var(--ds-risk); }
 .chip.accent { background: var(--ds-accent-soft); color: var(--ds-accent); }

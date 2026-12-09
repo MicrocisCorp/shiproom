@@ -113,11 +113,12 @@ export function members(ctx: MembersContext) {
       ? ctx.providerModes?.()?.[member.provider] : undefined;
     const speed = ctx.teamSpeed?.();
     const supportsFastMode = provider?.models.some(m => m.id === member.model && m.supportsFastMode);
+    const trustedProject = (p.mission.checkout && projects.get(p.mission.checkout.parent)?.folder) || p.folder;
     return {
       ...(supportsFastMode && speed && speed !== "provider" && { speed }),
       ...(mode && mode !== "default" && { codeMode: mode }),
       folder, title: member.title, model: member.model, permission,
-      ...(folder !== p.folder ? { project: p.folder } : {}),
+      ...(folder !== trustedProject ? { project: trustedProject } : {}),
       effort: reasoningFor(models, member.model, member.reasoning) || undefined,
       instructions: instructionsFor(member, {
         project: p.mission.meta.name, repo: p.mission.meta.repo, fresh: !!p.mission.fresh, permission, commands: !!provider?.has("commands"),

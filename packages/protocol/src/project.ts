@@ -183,7 +183,21 @@ export function currentFeatureCheck(m: MissionState, r: PlanRequirement) {
     && (!m.assembledSha || latest.sha === m.assembledSha) ? latest : undefined;
 }
 
+export interface SessionCheckout {
+  repository?: string; // Relative path when the chosen repo is inside the project folder.
+  parent: string;
+  branch: string;
+  baseBranch: string;
+  baseCommit: string;
+}
+
 export interface MissionState {
+  sessionParent?: string;
+  checkout?: SessionCheckout;
+  sessionTitle?: string;
+  archived?: boolean;
+  sessionReview?: { head: string; patch: string; dirty: boolean };
+
   requestId?: string;
   assembledSha?: string;
   featureChecks?: FeatureCheck[];
