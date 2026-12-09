@@ -1,7 +1,7 @@
 {
   "name": "@shiproom/desktop",
   "productName": "Shiproom",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "private": true,
   "description": "Ship with Confidence. A desktop control room for coding agents that work with your existing provider accounts.",
   "license": "SEE LICENSE IN ../../LICENSE.md",
