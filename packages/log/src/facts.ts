@@ -27,7 +27,10 @@ export interface ListEntry { text: string; where?: string; from: string[]; check
 /** `at` is when it happened, in milliseconds. `role` is the id of the member it is about. */
 export type Fact =
   // `permission` is the level the project started at; a log written before there were levels leaves it out, and only read.
-  | { type: "created"; at: number; id: string; name: string; repo: string; folder: string; fresh: boolean; team: Member[]; permission?: Permission }
+  | { type: "created"; at: number; id: string; name: string; repo: string; folder: string; fresh: boolean; team: Member[]; permission?: Permission; parent?: string; checkout?: import("@shiproom/protocol").SessionCheckout }
+  | { type: "session-checkout"; at: number; folder: string; checkout: import("@shiproom/protocol").SessionCheckout; permission: Permission }
+  | { type: "session-named"; at: number; title: string }
+  | { type: "session-archived"; at: number; archived: boolean }
   | { type: "view-read"; at: number; view: import("@shiproom/protocol").View }
   | { type: "owner-said"; at: number; id: string; text: string; attachments?: Attachment[] }
   /** A member's tool started. `session` is the vendor's own id for the conversation, to carry on from later. */
@@ -130,8 +133,12 @@ const answer = shaped({ item: count, fixed: flag, why: maybe(text) });
 const sha = (x: unknown) => typeof x === "string" && /^[0-9a-f]{7,64}$/.test(x);
 const attachment = shaped({ id: name, name: text, type: text, size: count, url: maybe(text), projectPath: maybe(text) });
 
+const checkout = shaped({ repository: maybe(name), parent: name, branch: name, baseBranch: name, baseCommit: sha });
 const FACTS: { [T in Fact["type"]]: Record<Exclude<keyof Extract<Fact, { type: T }>, "type" | "at">, Check> } = {
-  "created": { id: name, name: text, repo: text, folder, fresh: flag, team: listOf(member), permission: maybe(level) },
+  "created": { id: name, name: text, repo: text, folder, fresh: flag, team: listOf(member), permission: maybe(level), parent: maybe(name), checkout: maybe(checkout) },
+  "session-checkout": { folder, checkout, permission: level },
+  "session-named": { title: name },
+  "session-archived": { archived: flag },
   "owner-said": { id: name, text, attachments: maybe(listOf(attachment)) },
   "session-started": { role: name, session: name, model: text, paidBy: oneOf("subscription", "api-key", "unknown"), version: maybe(text), provider: maybe(isProviderId), folder: maybe(folder), level: maybe(level), codeMode: maybe(oneOf("on", "off")) },
   "told": { role: name, text },

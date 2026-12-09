@@ -36,7 +36,7 @@
 /* Before/after panels: lighter, so only the screenshot reads as the clickable thing. */
 .pane { background: transparent !important; border-color: var(--ds-line) !important; }
 .pane.after { background: transparent !important; border-color: color-mix(in srgb, var(--ds-ok) 35%, transparent) !important; }
-.feed-inner { padding-inline: clamp(0px, 1vw, 12px); user-select: text; }
+.feed-inner { user-select: text; }
 .feed-inner :is(button, [role="button"]) { user-select: none; }
 .feed-inner ::selection { background: Highlight; color: HighlightText; }
 .briefing-update, .briefing-entry { padding-block: 14px; min-width: 0; }
@@ -62,7 +62,7 @@
 /* Agent state backgrounds: active states get a soft tint of their status colour; inactive ones are muted. */
 .agent-state-working   { --st: var(--ds-ok); }
 .agent-state-reviewing { --st: var(--ds-accent); }
-.agent-state-waiting { --st: var(--ds-warn); }
+.agent-state-waiting { --st: var(--ds-waiting); }
 .agent-state-blocked { --st: var(--ds-risk); }
 .agent.agent-state-working, .agent.agent-state-reviewing, .agent.agent-state-waiting, .agent.agent-state-blocked { border-color: color-mix(in srgb, var(--st) 35%, transparent); }
 .agent.agent-state-working .agent-head, .agent.agent-state-reviewing .agent-head, .agent.agent-state-waiting .agent-head, .agent.agent-state-blocked .agent-head,
@@ -73,7 +73,9 @@
 .agent.agent-state-idle, .agent.agent-state-stopped { background: var(--ds-surface-2); border-style: dashed; }
 .agent.agent-state-idle .agent-head, .agent.agent-state-stopped .agent-head, .agent.agent-state-idle .agent-foot, .agent.agent-state-stopped .agent-foot { opacity: .6; }
 .agent.agent-state-idle .term, .agent.agent-state-stopped .term { opacity: .55; filter: grayscale(.6); }
-.pulse-member .model-name { display: block; color: var(--ds-fg-3); font-size: 12px; line-height: 17px; overflow-wrap: anywhere; }
+.agent-row > .avatar { --ds-role-wash: 16%; border-radius: 50%; }
+.pulse-member > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pulse-member .model-name { max-width: 45%; flex-shrink: 0; color: var(--ds-fg-3); font-size: 12px; }
 
 /* Pass: anything that is not clickable is plain coloured text, never a pill. Pills are only buttons (chip.link). */
 .topbar span.chip, .tl span.chip, .change-card span.chip, .review-strip > span.chip, .decision span.chip, .agent-head span.chip, .now-row span.chip, .risk span.chip {
@@ -83,6 +85,7 @@
 .review-strip > span.chip { margin-right: 10px; }
 button.chip.link { background: var(--ds-surface-2); cursor: pointer; }
 button.chip.link:hover { background: var(--ds-accent-soft); color: var(--ds-accent); }
+button.chip.link.waiting { background: color-mix(in srgb, var(--ds-waiting) 10%, transparent); color: var(--ds-waiting); }
 button.chip.link.amber { background: var(--ds-warn-soft); color: var(--ds-warn); }
 button.chip.link.accent { background: var(--ds-accent-soft); color: var(--ds-accent); }
 /* Quick model / reasoning switch: reads as text with a caret, opens the native picker. */
@@ -116,7 +119,7 @@ button.chip.link.accent { background: var(--ds-accent-soft); color: var(--ds-acc
 .agent.agent-state-working .agent-foot, .agent.agent-state-reviewing .agent-foot, .agent.agent-state-waiting .agent-foot, .agent.agent-state-blocked .agent-foot { background: color-mix(in srgb, var(--st) 4%, transparent); }
 .agent.agent-state-working, .agent.agent-state-reviewing, .agent.agent-state-waiting, .agent.agent-state-blocked { border-color: color-mix(in srgb, var(--st) 22%, var(--ds-line)); }
 .pulse { background: var(--ds-bg); }
-.briefing .feed-col { background: var(--ds-surface); }
+.feed-col { background: var(--ds-surface); }
 .status-card, .rail { font-size: var(--ds-type-label); }
 .topbar span.chip.green { color: var(--ds-fg); }
 .topbar span.chip.green .dot { color: var(--ds-ok); }
@@ -124,7 +127,7 @@ button.chip.link.accent { background: var(--ds-accent-soft); color: var(--ds-acc
 .tab .count:not(.n) { background: var(--ds-warn-soft); color: var(--ds-warn); }
 .update-chip, .live-head { color: var(--ds-fg-2); }
 .em-good { color: inherit !important; }
-/* Team tab: status words and lines neutral; amber only for waiting and provider problems. */
+/* Team tab: status words and lines neutral; blue for waiting and amber for provider problems. */
 .agent-head .chip.green, .agent-head .chip.accent { color: var(--ds-fg-2) !important; }
 .agent-head .chip.green .dot { color: var(--ds-ok); }
 .agent-head .chip.accent .dot { color: var(--ds-accent); }

@@ -1,5 +1,5 @@
 // The built desktop uses the provider CLIs. Development can also load the scripted preview.
-const { app, BrowserWindow, Menu, Notification, dialog, ipcMain, shell, nativeTheme, powerMonitor } = require("electron");
+const { app, BrowserWindow, Menu, Notification, dialog, ipcMain, shell, screen, nativeTheme, powerMonitor } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 // The branded development launcher still loads the project from the source tree.
@@ -254,7 +254,7 @@ function saved(fact, project) {
   if (!project || !alert || BrowserWindow.getFocusedWindow() || !Notification.isSupported()) return;
   const n = new Notification({ title: "Shiproom", body: alert[0] });
   n.on("click", () => {
-    notificationTarget = { project, view: alert[1] };
+    notificationTarget = { project, view: alert[1], decision: fact.type === "decision-raised" ? fact.id : undefined };
     const win = BrowserWindow.getAllWindows()[0];
     if (!win) return createWindow();
     if (win.isMinimized()) win.restore();
@@ -282,8 +282,8 @@ async function startEngine() {
         type: "question",
         message: "Which repository should the team work in?",
         detail: choices.length
-          ? `The open folder, ${path.basename(base)}, contains separate Git repositories. Choose where to create the milestone branch.`
-          : `The open folder, ${path.basename(base)}, has no Git repository at its root. Select the repository inside it that contains the milestone’s files.`,
+          ? `The open folder, ${path.basename(base)}, contains separate Git repositories. Choose the repository to use.`
+          : `The open folder, ${path.basename(base)}, has no Git repository at its root. Select a Git repository inside it.`,
         buttons: [...choices, "Browse…", "Cancel"],
         cancelId: browse + 1,
         defaultId: browse + 1,
@@ -294,7 +294,7 @@ async function startEngine() {
       if (response < browse) selected = path.join(base, choices[response]);
       else {
         const picked = await dialog.showOpenDialog({
-          title: "Choose the Git repository for this milestone",
+          title: "Choose a Git repository",
           buttonLabel: "Use this repository",
           defaultPath: folder,
           properties: ["openDirectory"],
@@ -328,13 +328,20 @@ async function startEngine() {
 }
 
 const icon = path.join(__dirname, "..", process.env.SHIPROOM_DEV_URL ? "public" : "dist", "shiproom.png");
+let workspaceWindow;
 function createWindow() {
+  const { workArea } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+  // Fit a 16:9 workspace inside the usable desktop, leaving room around the window.
+  const width = Math.floor(Math.min(1280, workArea.width * 0.9, workArea.height * 0.9 * 16 / 9));
+  const height = Math.round(width * 9 / 16);
   const win = new BrowserWindow({
     icon,
-    width: 1480,
-    height: 940,
-    minWidth: 1120,
-    minHeight: 720,
+    x: workArea.x + Math.floor((workArea.width - width) / 2),
+    y: workArea.y + Math.floor((workArea.height - height) / 2),
+    width,
+    height,
+    minWidth: Math.min(1120, width),
+    minHeight: Math.min(720, height),
     title: "Shiproom",
     titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
     trafficLightPosition: { x: 18, y: 18 },
@@ -352,6 +359,8 @@ function createWindow() {
     },
   });
 
+  workspaceWindow = win;
+  win.once("closed", () => { if (workspaceWindow === win) workspaceWindow = undefined; });
   let lastRecovery = 0;
   let recoveryPrompt = false;
   const offerReload = async () => {
@@ -404,6 +413,20 @@ function createWindow() {
   // With the demo projects when asked for; without, the app starts with what the owner made.
   if (DEV_URL) win.loadURL(DEMO ? `${DEV_URL}/?demo` : DEV_URL);
   else win.loadFile(PAGE, DEMO ? { search: "demo" } : undefined);
+  return win;
+}
+
+function requestOpenFolder() {
+  const win = workspaceWindow ?? createWindow();
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+  const contents = win.webContents;
+  const request = () => {
+    if (!contents.isDestroyed() && isOwn(contents.getURL())) contents.send("shiproom:request-open-folder");
+  };
+  if (!contents.getURL() || contents.isLoadingMainFrame()) contents.once("did-finish-load", request);
+  else request();
 }
 
 // The owner picks a folder in the system's own dialog and Shiproom reads what is in it. The renderer never
@@ -414,9 +437,9 @@ handle("shiproom:open-folder", async (event, mode) => {
   const fresh = mode === "new";
   const picked = await dialog.showOpenDialog(win, {
     securityScopedBookmarks: !!process.mas,
-    title: fresh ? "Start an empty project" : "Open a code project",
+    title: fresh ? "Start an empty project" : "Open Folder",
     buttonLabel: fresh ? "Use this folder" : "Open",
-    properties: fresh ? ["openDirectory", "createDirectory"] : ["openDirectory"],
+    properties: ["openDirectory", "createDirectory"],
   });
   if (picked.canceled || !picked.filePaths[0]) return { ok: false, reason: "cancelled" };
   try {
@@ -564,7 +587,11 @@ app.whenReady().then(() => {
   }));
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(process.platform === "darwin" ? [{ role: "appMenu" }] : []),
-    { role: "fileMenu" }, { role: "editMenu" },
+    { role: "fileMenu", submenu: [
+      { id: "open-folder", label: "Open Folder…", accelerator: "CmdOrCtrl+O", click: requestOpenFolder },
+      { type: "separator" }, { role: process.platform === "darwin" ? "close" : "quit" },
+    ] },
+    { role: "editMenu" },
     { label: "View", submenu: [
       { role: "reload" }, { type: "separator" }, { role: "resetZoom" },
       { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" },

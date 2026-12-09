@@ -176,14 +176,14 @@ function Projects() {
       <div className="card group">
         {state.missions.map((m) => (
           <div className="set-row" key={m.meta.id}>
-            <div className="l"><b>{m.meta.name}</b><span className="selectable font-mono">{m.meta.repo}</span></div>
+            <div className="l"><b>{m.sessionParent ? m.sessionTitle || "New session" : m.meta.name}</b><span className="selectable font-mono">{m.meta.repo}</span></div>
             {asking === m.meta.id ? (
               <>
                 <span className="max-w-[300px] text-right text-xs leading-[19px] text-fg-2" role="alert">Its plan, decisions and history in Shiproom will be deleted and can't be brought back.</span>
                 <button className="btn sm primary" autoFocus onClick={() => setAsking(null)}>Keep</button>
                 <button className="btn sm danger" onClick={() => { dispatch({ type: "remove-mission", id: m.meta.id }); setAsking(null); toast(`${m.meta.name} removed from Shiproom. Its files were not touched.`, "remove"); }}>Remove</button>
               </>
-            ) : <button className="btn sm ghost danger" onClick={() => setAsking(m.meta.id)}>Remove…</button>}
+            ) : <button className="btn sm ghost danger" disabled={state.sessionJobs?.includes(m.meta.id) || state.missions.some(other => other.sessionParent === m.meta.id)} title="Remove child sessions before removing their project" onClick={() => setAsking(m.meta.id)}>Remove…</button>}
           </div>
         ))}
       </div>

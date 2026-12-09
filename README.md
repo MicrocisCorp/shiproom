@@ -50,7 +50,7 @@ Choose one of the four scripted projects to explore how a team works. Open **Cha
 
 ## Use your own provider
 
-Run `pnpm real`, open a local project, and select an installed, authenticated provider to work with the live Project Lead. Microcis maintains the production team coordinator privately.
+Run `pnpm real`, choose **File → Open Folder…** (⌘O on macOS or Ctrl+O on Windows and Linux), and select an installed, authenticated provider to work with the live Project Lead. Microcis maintains the production team coordinator privately.
 
 ## What can I contribute to?
 

@@ -8,7 +8,7 @@ export interface NavState {
   mission: string;
   view: View;
   section?: string;
-  focus: { kind: "task" | "milestone" | "briefing-entry" | "file" | "branch" | "agent"; value: string; at: number } | null;
+  focus: { kind: "decision" | "task" | "milestone" | "briefing-entry" | "file" | "branch" | "agent"; value: string; at: number } | null;
   scroll?: Record<string, number>;
 }
 

@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { nodeGit } from "./git";
+import { nodeGit, sessionWorktrees } from "./git";
 
 // Each test gets a repository of its own, committed as a test identity, with none of this machine's git settings.
 const saved = { ...process.env };
@@ -116,3 +116,57 @@ describe("git for the team", () => {
 });
 
 async function realpath(p: string) { const { realpath: rp } = await import("node:fs/promises"); return rp(p); }
+
+it("isolates two task checkouts and preserves both versions after an integration conflict", async () => {
+  await git.init(repo);
+  await writeFile(join(repo, "notes"), "original\n");
+  await git.commitAll(repo, "Base");
+  const work = sessionWorktrees(trees);
+  const [a, b] = await Promise.all([work.create(repo, "first"), work.create(repo, "second")]);
+  if (!a || !b) throw Error("Expected both checkouts");
+  expect(a.baseCommit).toBe(b.baseCommit);
+  await writeFile(join(a.folder, "notes"), "first\n");
+  await writeFile(join(b.folder, "notes"), "second\n");
+  expect(await work.review(a.folder, a)).toMatchObject({ dirty: true, patch: expect.stringContaining("+first") });
+  expect(await readFile(join(repo, "notes"), "utf8")).toBe("original\n");
+  const shaA = (await git.commitAll(a.folder, "First task"))!;
+  const shaB = (await git.commitAll(b.folder, "Second task"))!;
+  await expect(work.integrate(repo, a.folder, a, a.baseCommit)).rejects.toThrow("changed");
+  await work.integrate(repo, a.folder, a, shaA);
+  await expect(work.integrate(repo, b.folder, b, shaB)).rejects.toThrow("conflicts in notes");
+  expect(sh(repo, "status", "--porcelain")).toBe("");
+  expect(await readFile(join(repo, "notes"), "utf8")).toBe("first\n");
+  expect(await readFile(join(b.folder, "notes"), "utf8")).toBe("second\n");
+});
+
+it("creates and integrates a session in the selected nested repository", async () => {
+  const child = await mkdtemp(join(repo, "nested-"));
+  await git.init(child);
+  const canceled = sessionWorktrees(trees, async () => null);
+  expect(await canceled.create(repo, "task", true)).toBeNull();
+  const work = sessionWorktrees(trees, async () => child);
+  expect(await work.create(repo, "task")).toBeNull();
+  const checkout = await work.create(repo, "task", true);
+  if (!checkout) throw Error("Expected a session checkout");
+  await writeFile(join(checkout.folder, "note"), "session change");
+  const head = (await git.commitAll(checkout.folder, "Add note"))!;
+  await work.integrate(repo, checkout.folder, checkout, head);
+  expect(await readFile(join(child, "note"), "utf8")).toBe("session change");
+  expect(await git.root(repo)).toBeNull();
+});
+
+it("reviews and integrates the revision assembled by the team", async () => {
+  await git.init(repo);
+  const work = sessionWorktrees(trees);
+  const task = await work.create(repo, "task");
+  if (!task) throw Error("Expected a coding session");
+  const branch = "shiproom/task/main";
+  const assembly = join(trees, "team");
+  await git.branch(repo, branch, task.baseCommit);
+  await git.addWorktree(repo, assembly, branch);
+  await writeFile(join(assembly, "answer"), "assembled");
+  const head = (await git.commitAll(assembly, "Team change"))!;
+  expect(await work.review(task.folder, task, branch)).toMatchObject({ head, dirty: false, patch: expect.stringContaining("+assembled") });
+  await work.integrate(repo, task.folder, task, head, branch);
+  expect(await readFile(join(repo, "answer"), "utf8")).toBe("assembled");
+});

@@ -16,7 +16,23 @@ window.addEventListener("click", event => {
   if (el) ipcRenderer.send("shiproom:interaction", el.matches("a") ? "link" : el.localName === "div" ? "control" : el.localName);
 }, true);
 
+// A menu selection can arrive while the engine is loading its first workspace.
+let pendingOpenFolder = false;
+let openFolderListener;
+ipcRenderer.on("shiproom:request-open-folder", () => {
+  if (openFolderListener) openFolderListener();
+  else pendingOpenFolder = true;
+});
+
 contextBridge.exposeInMainWorld("shiproom", {
+  onOpenFolderRequested: listener => {
+    openFolderListener = listener;
+    if (pendingOpenFolder) {
+      pendingOpenFolder = false;
+      listener();
+    }
+    return () => { if (openFolderListener === listener) openFolderListener = undefined; };
+  },
   platform: process.platform,
   storeEdition: !!process.mas,
   codexHome: process.mas ? ipcRenderer.sendSync("shiproom:codex-home") : undefined,
