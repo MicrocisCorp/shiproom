@@ -29,7 +29,7 @@ Individuals contributing on their own time and for their own noncommercial purpo
    pnpm test:e2e
    ```
 
-6. Review your changes with `git diff`. Stage the intended files, commit them, and run `git push -u origin my-first-change`. Open a PR from your branch to **MicrocisCorp/shiproom → main**. Include what changed, the commands you ran, and what you observed. [Review and assignment requirements](#maintainer-review)
+6. Review your changes with `git diff`. Stage the intended files, commit them, and run `git push -u origin my-first-change`. Open a PR from your branch to **MicrocisCorp/shiproom → main**. Include what changed, the commands you ran, and what you observed. [PR acknowledgments and review](#maintainer-review)
 
 ## Choose a first contribution
 
@@ -61,18 +61,20 @@ Community contributions are voluntary and unpaid. Submitting a contribution, or 
 
 Any paid engagement, bounty, or equity arrangement must be expressly agreed in a separate written agreement with an authorised representative of Microcis LLC before the work begins. These terms apply to voluntary community submissions and are subject to rights that cannot be waived under applicable law.
 
-You retain any copyright you own in your submission until you sign a separate assignment. Microcis requires that assignment before merging an outside contribution and may include assigned work in commercial releases. You may request the proposed agreement before starting work.
+Read these terms and acknowledge them in the description of each PR you open. By checking the contributor boxes and submitting the PR from your GitHub account, you agree to these terms for your original contribution and revisions to that PR. This completes the contributor paperwork.
+
+You assign to Microcis LLC the copyright you own in your original contribution. Where that assignment is ineffective, you grant Microcis a perpetual, worldwide, irrevocable, royalty-free, nonexclusive licence to use, reproduce, modify, distribute, sublicense and sell the contribution, including in proprietary products. These terms cover only the material you contribute to this PR. Identify third-party material and its licence, and submit only what you have authority to contribute.
 
 ## Maintainer review
 
-The PR description must explain the change, record how it was verified, and acknowledge the contributor terms. Automated checks verify the form and run the build and tests. For every outside contribution, the maintainer must confirm privately that the signed assignment covers the contributor and submission before approving or merging. A checked box does not transfer copyright. Do not attach contracts, signatures, or personal contact details to an issue or PR.
+The PR description must explain the change, record how it was verified, and acknowledge the contributor terms. Automated checks verify the form and run the build and tests. The contributor checks the boxes from their own account. Maintainers verify the acknowledgments before merging. If an open PR uses an older template, ask the author to read and acknowledge the current terms.
 
 ## Submit a pull request
 
 1. Fork the repository and create a branch for one change. For a large change, an issue can help agree on the design first.
 2. Make the change and run `pnpm check`. Include a regression test for a bug where practical.
 3. Open a pull request against `main`. Describe the problem, your change, and how you tested it. For role packs, show a task or review decision your change improves. Keep secrets and private project data out of submissions.
-4. Respond to review on the same branch. Microcis will provide the contributor assignment separately before acceptance. Keep signatures and personal contact details out of the public PR.
+4. Respond to review on the same branch. Keep the acknowledgments in your PR description when you revise it.
 
 Submit only material you own or are authorised to contribute. If you are working for an employer or client, or contributing for a commercial or organisational purpose, obtain written permission from Microcis first and obtain any necessary rights-holder approval. Independent personal contribution does not grant permission to publish a package, distribute builds, or use the code in another product. [Request permission](COMMERCIAL-LICENSE.md)
 
