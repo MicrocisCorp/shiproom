@@ -3,6 +3,7 @@ import { instructionsFor, type SessionFacts } from "./instructions";
 import { library } from "./library";
 
 const lead = library.find((t) => t.kind === "orchestrator")!;
+const ux = library.find((t) => t.id === "ux")!;
 const facts: SessionFacts = { project: "Field Notes", repo: "~/Code/field-notes", fresh: false, permission: "read", teammates: ["Architect", "QA Specialist"], teamRunning: false };
 
 describe("a member's standing instructions", () => {
@@ -11,6 +12,12 @@ describe("a member's standing instructions", () => {
     expect(text).toContain('You are the Project Lead of the project "Field Notes"');
     for (const rule of lead.rules) expect(text).toContain(`- ${rule}`);
     for (const check of lead.checks) expect(text).toContain(`- ${check}`);
+  });
+
+  it("puts the UI/UX specialist's dialog-focus checklist item into its instructions", () => {
+    const focusCheck = ux.checks.find((c) => c.toLowerCase().includes("dialog"));
+    expect(focusCheck).toBeDefined();
+    expect(instructionsFor(ux, facts)).toContain(`- ${focusCheck}`);
   });
 
   it("says only what is true of the session: it reads, changes nothing, and nobody else is running", () => {

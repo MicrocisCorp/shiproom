@@ -18,6 +18,7 @@ export const uiReviewer: AgentTemplate = {
     "Empty, loading and error states designed",
     "Matches the design system in light and dark",
     "Screen reader order and contrast pass",
+    "Focus after closing a dialog returns to the control that opened it, or to a logical place to continue the task when that control is gone",
     "Feedback within 100 ms for every action",
   ],
 };
