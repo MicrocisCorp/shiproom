@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="#run-the-demo"><strong>Docs</strong></a> ·
+  <a href="#build-and-test-from-a-fresh-clone"><strong>Docs</strong></a> ·
   <a href="CONTRIBUTING.md"><strong>Community</strong></a> ·
   <a href="#roadmap"><strong>Roadmap</strong></a> ·
   <a href="#why-shiproom"><strong>Why Shiproom?</strong></a> ·
@@ -35,22 +35,40 @@ In this 18-second scripted walkthrough, a reading app needs to work on a plane. 
 
 Open a project, choose a provider, and tell your Project Lead what you want to build. Shiproom uses your existing provider account and brings the conversation, proposed work, and decisions into one desktop app.
 
-## Run the demo
+## Build and test from a fresh clone
 
-Get the [source ZIP](https://github.com/MicrocisCorp/shiproom/archive/refs/heads/main.zip) and extract it, or clone the repository with Git. Open a terminal inside the folder containing `pnpm-workspace.yaml`. For development, follow the [fork and setup guide](CONTRIBUTING.md#set-up-and-run-shiproom-end-to-end).
+The public checkout builds a working Electron desktop app. You can exercise the screens with repeatable project data, test the desktop host against a local Git checkout, and run the standalone Project Lead with your own provider account.
 
-Use Node.js 22.22 or newer in the 22.x line and pnpm 11.0.8. From the repository root, run:
+Use Git and Node.js 22.22 or later in the 22.x line. Run these commands from a terminal. To submit a PR, clone your fork instead, as described in the [contributor setup guide](CONTRIBUTING.md#set-up-and-run-shiproom-end-to-end).
 
 ```sh
+git clone https://github.com/MicrocisCorp/shiproom.git
+cd shiproom
+npm install --global pnpm@11.0.8
 pnpm install --frozen-lockfile
-pnpm demo
+pnpm check
+pnpm test:e2e
 ```
 
-Choose one of the four scripted projects to explore how a team works. Open **Changes** to follow a review, **Decisions** to compare options, or **Team** to inspect a role’s checklist.
+`pnpm check` checks package boundaries and types, runs the unit tests, and builds the renderer and desktop host. `pnpm test:e2e` launches the built Electron app with a temporary profile. It opens all four scripted projects, makes a deadline decision and checks its history entry, then approves a milestone. Look for **Passed all four desktop demo projects.** Both commands work without provider credentials or private source. On headless Linux, run the Electron test with `xvfb-run -a pnpm test:e2e`.
 
-## Use your own provider
+### Run the demo
 
-Run `pnpm real`, choose **File → Open Folder…** (⌘O on macOS or Ctrl+O on Windows and Linux), and select an installed, authenticated provider to work with the live Project Lead. Microcis maintains the production team coordinator privately.
+| What you changed | How to exercise it from the public checkout |
+| --- | --- |
+| A screen or decision flow | Run `pnpm demo`. Open **Atlas API migration → Decisions**, choose a deadline option, and check **History**. The app renders your local changes and the scripted project resets on restart. |
+| Desktop sessions or folder handling | After `pnpm check` and `pnpm test:e2e`, run `pnpm --filter @shiproom/desktop exec electron scripts/check-session-host.cjs`. It creates a temporary Git repository and verifies session creation, an isolated checkout, and restart. For **File → Open Folder**, run the same command with `scripts/check-open-folder.cjs`. |
+| A provider adapter or role pack | Run `pnpm test:providers` to exercise the adapters against simulated provider processes. Run `pnpm preview:role ux "Review keyboard navigation"` to inspect the instructions a role receives. |
+
+### Use your own provider
+
+Run `pnpm real`, choose **File → Open Folder…**, and select an installed, authenticated provider. Send the standalone Project Lead a task in a disposable project to exercise the live provider path. This is an optional manual check that uses your provider account.
+
+### What needs the private engine?
+
+Production multi-agent coordination, including assigning work across roles and running team reviews, requires the private `shiproom-engine` repository. Commercial billing, subscriptions, updates, and signed release packaging also require private components. The public demo lets you test how the desktop displays a team review using scripted events. A live review by multiple agents is a separate integration test.
+
+If your change affects both editions, include the public test command and result in your PR. Describe the team workflow and expected outcome so a Microcis maintainer can verify it with the private engine.
 
 ## What can I contribute to?
 
