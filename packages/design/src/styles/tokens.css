@@ -17,13 +17,14 @@
   --ds-fg-2: #465242;
   --ds-fg-3: #5a6655;
 
-  /* Accent is what can be acted on; the four status colours say how things stand. Each has a soft tint for fills.
+  /* Accent is what can be acted on; the status colours say how things stand. Each has a soft tint for fills.
      Pine for the accent and leaf green for "fine" are kept apart in hue and in depth. */
   --ds-on-action: #fff;
   --ds-accent: #2b6a5c;   --ds-accent-soft: rgba(43, 106, 92, 0.1);
   --ds-ok: #1d7534;       --ds-ok-soft: rgba(29, 117, 52, 0.11);
   --ds-warn: #8a5000;     --ds-warn-soft: rgba(217, 154, 28, 0.18);
   --ds-risk: #b52f25;     --ds-risk-soft: rgba(181, 47, 37, 0.09);
+  --ds-waiting: #275d91;
   --ds-review: #6a4dbf;   --ds-review-soft: rgba(106, 77, 191, 0.1);
 
   /* Role hues: identity at a glance, never decoration */
@@ -86,6 +87,7 @@
     --ds-ok: #3ccf7e;       --ds-ok-soft: rgba(60, 207, 126, 0.12);
     --ds-warn: #f5b13d;     --ds-warn-soft: rgba(245, 177, 61, 0.13);
     --ds-risk: #f26b6b;     --ds-risk-soft: rgba(242, 107, 107, 0.12);
+    --ds-waiting: #8dc3ff;
     --ds-review: #a28bff;   --ds-review-soft: rgba(162, 139, 255, 0.13);
 
     --ds-role-pm: #adc5f2;
@@ -133,6 +135,7 @@
   --color-warn-soft: var(--ds-warn-soft);
   --color-risk: var(--ds-risk);
   --color-risk-soft: var(--ds-risk-soft);
+  --color-waiting: var(--ds-waiting);
   --color-review: var(--ds-review);
   --color-review-soft: var(--ds-review-soft);
 

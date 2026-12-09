@@ -4,7 +4,7 @@
 // (electron/main.cjs hands it a way to post to the window and passes on what the window says).
 import { serveEngine, type Engine } from "@shiproom/engine-port";
 import { createSoloEngine } from "@shiproom/engine-solo";
-import { fileLogs, nodeClock, nodeProcesses } from "@shiproom/host-node";
+import { fileLogs, nodeClock, nodeProcesses, sessionWorktrees } from "@shiproom/host-node";
 import { claudeCode, codex } from "@shiproom/providers";
 
 import { mkdir, readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
@@ -78,6 +78,7 @@ export async function startHost(options: HostOptions): Promise<Host> {
   const logs = fileLogs(options.folder);
   const engine = await createSoloEngine({
     backgroundProviderCheck: true,
+    worktrees: sessionWorktrees(join(options.worktrees, "sessions"), options.chooseRepository),
     // Every tool this version can run: each is looked for on the machine, and what is not there is shown with how to install it.
     providers,
     logs: { ...logs, async append(name, entries) {
@@ -114,7 +115,11 @@ export async function startHost(options: HostOptions): Promise<Host> {
     specificationTemplate: (id, kind) => specificationTemplate(projectFolder(id), kind),
     specifications: id => discoverSpecifications(projectFolder(id)),
     documents: (id, path) => featureDocuments(projectFolder(id), path),
-    saveDocument: (id, path, expected, content) => saveSpecification(projectFolder(id), path, expected, content),
+    async saveDocument(id, path, expected, content) {
+      const m = engine.snapshot().missions.find(m => m.meta.id === id);
+      if (m?.sessionParent && !m.checkout) throw Error("Enable coding in this session before saving project files.");
+      return saveSpecification(projectFolder(id), path, expected, content);
+    },
     activeWork: () => installs.size > 0 || engine.snapshot().missions.some(m => m.team.some(r => ["working","reviewing","waiting"].includes(r.status))),
     receive: (message) => handler(message),
     async stop() { stopServing(); await engine.stop(); },

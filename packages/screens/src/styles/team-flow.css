@@ -29,7 +29,7 @@
 .sim.playing .sim-bar.now b::before { animation: sim-fill var(--step) linear both; }
 @keyframes sim-fill { from { transform: scaleX(0); } }
 /* Waiting is a dashed line, not a bar: nothing is being done. */
-.sim-bar.wait b { height: auto; padding: 0 6px 0 9px; border-radius: 0; background: none; display: flex; align-items: center; gap: 8px; }
+.sim-bar.wait b { color: var(--ds-waiting); height: auto; padding: 0 6px 0 9px; border-radius: 0; background: none; display: flex; align-items: center; gap: 8px; }
 .sim-bar.wait b::before { display: none; }
 .sim-bar.wait b::after { content: ""; flex: 1; border-top: 1.5px dashed currentColor; opacity: 0.55; }
 .sim-bar.wait.past b, .sim-bar.wait.now b { background: none; }

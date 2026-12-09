@@ -1,10 +1,11 @@
 import { currentFeatureCheck, requirementCheck, specificationRevision, type PlanRevision } from "@shiproom/protocol";
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, ChevronDown, History, Info, FileText, Workflow, ListChecks, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, History, Info, FileText, Workflow, ListChecks, Plus, Trash2 } from "lucide-react";
 import type { Milestone, PlanTask } from "@shiproom/protocol";
 import { useStore } from "../state/store";
 import { ApprovedRequirements, SpecificationWorkspace, StartPlan } from "./Specification";
 import { DecisionCard } from "../decisions/DecisionCard";
+import { blockedTaskNote, ResumeTaskButton } from "../parts/BlockedTask";
 import { markLinked } from "../shell/links";
 
 const stateLabel: Record<PlanTask["state"], { cls: string; label: string }> = {
@@ -231,7 +232,7 @@ function WorkPlan({ tasksView, choose }: { tasksView: boolean; choose(section: S
                   ) : (() => {
                     // Every status says where to go: the decision or task it waits on, the review, or the agent doing it.
                     const label = t.state === "blocked" ? (t.waitsOn?.task ? `Blocked by ${t.waitsOn.task}` : t.waitsOn?.decision ? "Waiting on you" : s.label) : s.label;
-                    const cls = t.state === "blocked" && t.waitsOn?.task ? "" : s.cls;
+                    const cls = t.state === "blocked" && t.waitsOn?.task ? "" : t.state === "blocked" && t.waitsOn?.decision ? "waiting" : s.cls;
                     const agent = () => { const r = m.team.find((x) => x.title === t.owner); if (r) dispatch({ type: "focus", kind: "agent", value: r.id, view: "agents" }); };
                     const go = t.state === "blocked" ? (waitTarget(t) ? () => openWait(t) : agent)
                       : (t.state === "review" || t.state === "done") && m.changeSets.some(x => x.task.startsWith(t.id + " ")) ? () => { const c = m.changeSets.find((x) => x.task.startsWith(t.id + " ")); if (c) dispatch({ type: "focus", kind: "branch", value: c.branch, view: "changes" }); }
@@ -240,9 +241,9 @@ function WorkPlan({ tasksView, choose }: { tasksView: boolean; choose(section: S
                     const chip = go ? <button className={`chip link ${cls}`} title="Open" onClick={go}>{label} →</button> : <span className={`text-xs ${t.state === "done" ? "text-ok" : "text-fg-3"}`}>{label}</span>;
                     // A task held up by a tool or a member that stopped is picked up again where it stopped.
                     if (t.state !== "blocked" || waitTarget(t) || !state.runsTeam) return chip;
-                    return <span className="inline-flex items-center gap-1.5">{chip}<button className="btn sm" onClick={() => { dispatch({ type: "retry-task", task: t.id }); toast(`${t.id} is picked up again.`, "retry"); }}><RotateCcw size={12} /> Try again</button></span>;
+                    return <span className="inline-flex items-center gap-1.5">{chip}<ResumeTaskButton task={t} /></span>;
                   })()}
-                  {!editing && t.note && <div className="col-start-3 col-end-[-1]">{waitTarget(t) ? <button className="text-xs text-warn underline decoration-current/30 underline-offset-2 hover:decoration-current" onClick={() => openWait(t)}>{t.note}</button> : <span className="faint" style={{ fontSize: 12.5 }}>{t.note}</span>}</div>}
+                  {!editing && t.note && <div className="col-start-3 col-end-[-1]">{waitTarget(t) ? <button className="text-xs text-warn underline decoration-current/30 underline-offset-2 hover:decoration-current" onClick={() => openWait(t)}>{t.note}</button> : <span className="faint" style={{ fontSize: 12.5 }}>{t.state === "blocked" ? blockedTaskNote(t) : t.note}</span>}</div>}
                   {editing && !!m.requirements?.length && <details className="col-start-3 col-end-[-1] text-xs"><summary>Assign requirements</summary>
                     {m.requirements.map(r => {
                       const check = requirementCheck(r), selected = t.requirements ?? [];

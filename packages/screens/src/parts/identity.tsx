@@ -90,7 +90,7 @@ export function PersonName({ name, title }: { name?: string; title: string }) {
 const statusMap: Record<AgentStatus, { label: string; tone: string; pulse?: boolean }> = {
   working: { label: "Building", tone: "green", pulse: true },
   reviewing: { label: "Reviewing", tone: "accent", pulse: true },
-  waiting: { label: "Waiting", tone: "amber" },
+  waiting: { label: "Waiting", tone: "waiting" },
   idle: { label: "Idle", tone: "" },
   stopped: { label: "Paused", tone: "" },
   blocked: { label: "Blocked", tone: "red" },
@@ -123,7 +123,7 @@ export function MemberLabel({ title, role, model }: { title: string; role?: Role
   const { modelName } = useModels();
   const id = model ?? role?.reportedModel ?? role?.model;
   const label = id && modelName(id, role?.provider);
-  return <>{title}{label && <span className="model-name"> ({label})</span>}</>;
+  return <><span title={title}>{title}</span>{label && <>{" "}<span className="model-name" title={label}>({label})</span></>}</>;
 }
 
 export function RoleTag({ id, title, byline }: { id: string; title: string; byline?: boolean }) {

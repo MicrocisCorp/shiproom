@@ -1,7 +1,7 @@
 // The Briefing as one conversation: every status note, change, decision, impact check and plan change
 // arrives in time order and anything new is appended at the bottom. The view opens at the latest entry.
 import type { MissionState } from "@shiproom/protocol";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { StateMark } from "../parts/identity";
 import { ArrowDown, ArrowRight, Check, History } from "lucide-react";
 import { useStore } from "../state/store";
@@ -14,8 +14,6 @@ import { RoleTag } from "../parts/identity";
 import { BlockedTask } from "../parts/BlockedTask";
 import { markLinked } from "../shell/links";
 import { SpecSuggestion } from "./SpecSuggestion";
-import { Pulse } from "./Pulse";
-import { PaneEdge, usePaneWidth, type PaneSize } from "../shell/panes";
 
 // What the Project Lead may do, said where the conversation has not started yet.
 const EMPTY = {
@@ -25,8 +23,6 @@ const EMPTY = {
   full: ["has full access to this computer, starting in", ", and does not ask first."],
 } as const;
 
-// The team's rail beside the conversation, as wide as the owner drags it.
-const RAIL: PaneSize = { initial: 340, min: 280, max: 560 };
 import { AttachmentChip, AttachmentViewer, Composer, type Attachment } from "../parts/Composer";
 import { ModelSwitch } from "../parts/ModelSwitch";
 import { PermissionSwitch } from "../parts/PermissionSwitch";
@@ -246,11 +242,18 @@ function buildEntries(m: MissionState, scripted: boolean, go: (v: "plan" | "chan
   return out.map((e, i) => ({ e, i })).sort((a, b) => (a.e.seq && b.e.seq ? a.e.seq - b.e.seq : a.e.at - b.e.at || a.i - b.i)).map((x) => x.e);
 }
 
-export function Briefing({ showRail }: { showRail: boolean }) {
+// Drafts follow the chat when the owner switches sessions or tabs within this window.
+const drafts = new Map<string, string>();
+
+export function Briefing() {
   const { mission: m, dispatch, toast } = useStore();
   const { state } = useStore();
-  const [railWidth, setRailWidth] = usePaneWidth("rail", RAIL);
-  const [draft, setDraft] = useState("");
+  const [draft, updateDraft] = useState(() => drafts.get(m.meta.id) ?? "");
+  function setDraft(text: string) {
+    if (text) drafts.set(m.meta.id, text);
+    else drafts.delete(m.meta.id);
+    updateDraft(text);
+  }
   const composer = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (!state.compose || Date.now() - state.compose.at > 2000) return;
@@ -297,73 +300,66 @@ export function Briefing({ showRail }: { showRail: boolean }) {
 
   let lastDay: string | null = null;
   return (
-    <div className={showRail ? "briefing" : "briefing alone"} style={{ "--rail-w": `${railWidth}px` } as CSSProperties}>
-      <section className="feed-col relative" ref={sectionRef}>
-        <div className="feed" ref={scroller} onScroll={() => { if (atBottom()) setUnread(0); }}>
-          <ProseOpener value={opener}>
-          <div className="feed-inner !gap-0">
-            {entries.map((e) => {
-              const d = dayLabel(e.at);
-              const showDay = d !== lastDay;
-              lastDay = d;
-              return (
-                <div key={e.key}>
-                  {showDay && <div data-today={d === "Today" || undefined} className="briefing-day my-3 text-center text-xs text-fg-3">{d}</div>}
-                  {e.who === null ? (
-                    <div className="my-2 flex">{e.body}</div>
-                  ) : e.compact ? (
-                    <div className="briefing-update">
-                      <div className="briefing-byline">
-                        <RoleTag byline id={e.who.id} title={e.who.title} />
-                        {!e.timeless && <span className="text-2xs tabular-nums text-fg-3">{hhmm(e.at)}</span>}
-                      </div>
-                      <div className="briefing-update-body">{e.body}</div>
+    <section className="feed-col relative" ref={sectionRef}>
+      <div className="feed" ref={scroller} onScroll={() => { if (atBottom()) setUnread(0); }}>
+        <ProseOpener value={opener}>
+        <div className="feed-inner !gap-0">
+          {entries.map((e) => {
+            const d = dayLabel(e.at);
+            const showDay = d !== lastDay;
+            lastDay = d;
+            return (
+              <div key={e.key}>
+                {showDay && <div data-today={d === "Today" || undefined} className="briefing-day my-3 text-center text-xs text-fg-3">{d}</div>}
+                {e.who === null ? (
+                  <div className="my-2 flex">{e.body}</div>
+                ) : e.compact ? (
+                  <div className="briefing-update">
+                    <div className="briefing-byline">
+                      <RoleTag byline id={e.who.id} title={e.who.title} />
+                      {!e.timeless && <span className="text-2xs tabular-nums text-fg-3">{hhmm(e.at)}</span>}
                     </div>
-                  ) : (
-                    <div className={`briefing-entry ${e.needsAction ? "needs-action" : ""}`}>
-                      <div className="briefing-byline">
-                        <RoleTag byline id={e.who.id} title={e.who.title} />
-                        {e.label && <span className={`text-xs ${/Needs/.test(e.label) ? "text-warn" : "text-fg-3"}`}>{e.label}</span>}
-                        <span className="text-2xs tabular-nums text-fg-3">{hhmm(e.at)}</span>
-                      </div>
-                      <div className="min-w-0">{e.body}</div>
+                    <div className="briefing-update-body">{e.body}</div>
+                  </div>
+                ) : (
+                  <div className={`briefing-entry ${e.needsAction ? "needs-action" : ""}`}>
+                    <div className="briefing-byline">
+                      <RoleTag byline id={e.who.id} title={e.who.title} />
+                      {e.label && <span className={`text-xs ${/Needs/.test(e.label) ? "text-warn" : "text-fg-3"}`}>{e.label}</span>}
+                      <span className="text-2xs tabular-nums text-fg-3">{hhmm(e.at)}</span>
                     </div>
-                  )}
-                </div>
-              );
-            })}
-            {!entries.length && (
-              <p className="m-auto max-w-[420px] py-16 text-center text-sm leading-[21px] text-fg-3">
-                The Project Lead {EMPTY[m.permission ?? "ask"][0]} <span className="text-fg-2">{m.meta.name}</span>{EMPTY[m.permission ?? "ask"][1]}
-              </p>
-            )}
-            <div className="h-6" />
-          </div>
-          </ProseOpener>
+                    <div className="min-w-0">{e.body}</div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {!entries.length && (
+            <p className="m-auto max-w-[420px] py-16 text-center text-sm leading-[21px] text-fg-3">
+              The Project Lead {EMPTY[m.permission ?? "ask"][0]} <span className="text-fg-2">{m.meta.name}</span>{EMPTY[m.permission ?? "ask"][1]}
+            </p>
+          )}
+          <div className="h-6" />
         </div>
+        </ProseOpener>
+      </div>
 
-        {unread > 0 && (
-          <button onClick={() => { toBottom(); setUnread(0); }}
-            className="absolute bottom-[104px] left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs text-white shadow-lg">
-            <ArrowDown size={13} /> {unread} new
-          </button>
-        )}
+      {unread > 0 && (
+        <button onClick={() => { toBottom(); setUnread(0); }}
+          className="absolute bottom-[104px] left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs text-white shadow-lg">
+          <ArrowDown size={13} /> {unread} new
+        </button>
+      )}
 
-        <Composer key={m.meta.id} liveProject={state.scripted ? undefined : m.meta.id} draft={draft} setDraft={setDraft} composerRef={composer} dropRoot={sectionRef} onToast={toast}
-          placeholder={!state.scripted ? `Ask about ${m.meta.name}` : m.phase === "ready" ? `Describe what you want to ${m.fresh ? "build" : "add or change"}` : undefined}
-          permissionSlot={<PermissionSwitch />}
-          modelSlot={(() => { const pm = m.team.find((r) => r.kind === "orchestrator"); return pm ? <ModelSwitch role={pm} compact composer /> : null; })()}
-          // The sample projects come with a few file names to point at; a real project lists what its changes touched.
-          projectFiles={Array.from(new Set(m.changeSets.flatMap((c) => c.files.map((f) => f.path)).concat(state.scripted ? ["src/screens/Home.tsx", "src/player/LessonText.tsx", "app.json", "README.md"] : [])))}
-          onStop={working ? () => { dispatch({ type: "pause-team", paused: true }); requestAnimationFrame(() => toBottom(false)); } : undefined}
-          onSend={send} />
-      </section>
-      {/* The rail is the team's standing: what needs the owner, what was caught, the milestone. One agent has none. */}
-      {showRail && <>
-        <PaneEdge side="right" width={railWidth} size={RAIL} onWidth={setRailWidth} label="Team rail width" style={{ right: `calc(${railWidth}px - 4px)` }} />
-        <Pulse />
-      </>}
-    </div>
+      {!m.archived && <Composer key={m.meta.id} liveProject={state.scripted ? undefined : m.meta.id} draft={draft} setDraft={setDraft} composerRef={composer} dropRoot={sectionRef} onToast={toast}
+        placeholder={!state.scripted ? `Ask about ${m.meta.name}` : m.phase === "ready" ? `Describe what you want to ${m.fresh ? "build" : "add or change"}` : undefined}
+        permissionSlot={<PermissionSwitch />}
+        modelSlot={(() => { const pm = m.team.find((r) => r.kind === "orchestrator"); return pm ? <ModelSwitch role={pm} compact composer /> : null; })()}
+        // The sample projects come with a few file names to point at; a real project lists what its changes touched.
+        projectFiles={Array.from(new Set(m.changeSets.flatMap((c) => c.files.map((f) => f.path)).concat(state.scripted ? ["src/screens/Home.tsx", "src/player/LessonText.tsx", "app.json", "README.md"] : [])))}
+        onStop={working ? () => { dispatch({ type: "pause-team", paused: true }); requestAnimationFrame(() => toBottom(false)); } : undefined}
+        onSend={send} />}
+    </section>
   );
 }
 

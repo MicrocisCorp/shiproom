@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Blocks, CalendarClock, ChevronDown, ChevronUp, Compass, GitFork, Scissors } from "lucide-react";
 import type { HistoryEntry } from "@shiproom/protocol";
 import { useStore } from "../state/store";
@@ -23,7 +23,10 @@ const kindLabel: Record<HistoryEntry["kind"], string> = {
 };
 
 export function Decisions() {
-  const { mission: m } = useStore();
+  const { mission: m, state } = useStore();
+  useEffect(() => {
+    if (state.focus?.kind === "decision") document.getElementById("decision-" + state.focus.value)?.focus();
+  }, [state.focus]);
   const open = m.decisions.filter((d) => !m.answers[d.id]);
   const impacts = m.impacts.filter((x) => x.status === "pending" || x.status === "assessing");
   return (
@@ -33,7 +36,7 @@ export function Decisions() {
           <div className="section-title">Open · {open.length + impacts.length}</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 18 }}>
             {impacts.map((x) => <ImpactCard key={x.id} im={x} />)}
-            {open.map((d) => <DecisionCard key={d.id} d={d} />)}
+            {open.map((d) => <div key={d.id} id={"decision-" + d.id} tabIndex={-1}><DecisionCard d={d} /></div>)}
           </div>
         </>
       )}
@@ -53,7 +56,7 @@ function HistoryCard({ h }: { h: HistoryEntry }) {
   const panelId = useId();
   const action = expanded ? "Collapse decision impact" : "Expand decision impact";
   return (
-    <div className="tl">
+    <div className="tl" id={h.decisionId ? "decision-" + h.decisionId : undefined} tabIndex={-1}>
       <span className="pin">{kindIcon[h.kind]}</span>
       <div className="card selectable">
         <div className="row">

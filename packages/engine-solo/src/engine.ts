@@ -9,7 +9,7 @@
 // and answers with facts and messages, through the team port.
 import { NEW_PROJECT_PERMISSION, type AgentTemplate } from "@shiproom/domain";
 import type { Engine } from "@shiproom/engine-port";
-import type { Clock, LogStore, ToolServer } from "@shiproom/host-port";
+import type { Clock, LogStore, SessionWorktrees, ToolServer } from "@shiproom/host-port";
 import { begin, clockTime, fold, isFact, isSetting, memberOf, setting, step, withLive, type Fact, type Member, type Project, type Setting, type Settings } from "@shiproom/log";
 import { validAnswers, cliModelId, DEFAULT_AUTONOMY, readCall, type Attachment, type Command, type Notice, type Provider, type ToolName, type Workspace } from "@shiproom/protocol";
 import type { AgentProvider } from "@shiproom/provider-port";
@@ -18,6 +18,7 @@ import type { Conductor, Crew } from "@shiproom/team-port";
 import { members } from "./members";
 
 export interface SoloOptions {
+  worktrees?: SessionWorktrees;
   backgroundProviderCheck?: boolean;
   providers: AgentProvider[];
   teamAllowed?: () => Promise<boolean>;
@@ -57,6 +58,10 @@ export async function createSoloEngine(options: SoloOptions): Promise<SoloEngine
   const newId = options.id ?? (() => Math.random().toString(36).slice(2, 10));
 
   const projects = new Map<string, Project>();
+  const defaults = new Map<string, Member[]>();
+  const creating = new Set<string>();
+  const jobs = new Set<string>();
+  const reviews = new Map<string, Awaited<ReturnType<SessionWorktrees["review"]>>>();
   const listeners = new Set<() => void>();
   const writes = new Set<Promise<void>>();
   let settings: Settings = { autonomy: { ...DEFAULT_AUTONOMY }, templates: library, open: "" };
@@ -72,7 +77,9 @@ export async function createSoloEngine(options: SoloOptions): Promise<SoloEngine
   function build(): Workspace {
     const list = order();
     return {
-      missions: list.map(p => ({ ...crewOf.livesOf(p.id).reduce(withLive, p.mission), hasRunningAgents: p.mission.team.some(r => crewOf.busy(p.id, r.id)) })),
+      sessionJobs: [...jobs],
+      sessionsEnabled: !!options.worktrees,
+      missions: list.map(p => ({ sessionReview: reviews.get(p.id), ...crewOf.livesOf(p.id).reduce(withLive, p.mission), hasRunningAgents: p.mission.team.some(r => crewOf.busy(p.id, r.id)) })),
       open: projects.has(settings.open) ? settings.open : list[0]?.id ?? "",
       teamSpeed: settings.teamSpeed,
       providerModes: settings.providerModes,
@@ -187,14 +194,14 @@ export async function createSoloEngine(options: SoloOptions): Promise<SoloEngine
     detected: () => detected, detect, recheck, stopped: () => stopped,
     team: team && {
       server: team.tools,
-      tools: (p, member) => team.conductor.tools(p, member),
+      tools: (p, member) => p.mission.sessionParent && !p.mission.checkout ? [] : team.conductor.tools(p, member),
       call: called,
       ended: (id, member, how) => { if (!stopped && projects.has(id)) team.conductor.ended(crew(id), member, how); },
     },
   });
   const { leadOf } = crewOf;
   /** The team engine carries on with what was in flight in a project. */
-  const resume = (id: string, why: "started" | "unpaused") => { if (team && projects.has(id) && !projects.get(id)!.mission.paused) team.conductor.resume(crew(id), why); };
+  const resume = (id: string, why: "started" | "unpaused") => { if (team && projects.has(id) && !projects.get(id)!.mission.paused && !projects.get(id)!.mission.archived) team.conductor.resume(crew(id), why); };
 
   // ---------- talking with the Project Lead ----------
   function say(id: string, text: string, attachments: Attachment[] = []) {
@@ -220,9 +227,29 @@ export async function createSoloEngine(options: SoloOptions): Promise<SoloEngine
     if (wasPaused) resume(id, "unpaused");
   }
 
+  function sessionJob(id: string, work: () => Promise<void>) {
+    if (jobs.has(id)) return;
+    jobs.add(id);
+    changed();
+    const job = work().catch(error => tell(error instanceof Error ? error.message : String(error))).finally(() => {
+      jobs.delete(id);
+      writes.delete(job);
+      changed();
+    });
+    writes.add(job);
+  }
+
   // ---------- commands ----------
   function send(c: Command): void {
     if (stopped) return;
+    if ("project" in c && projects.get(c.project)?.mission.archived &&
+      !["look", "rename-session", "archive-session", "create-session", "review-session", "integrate-session"].includes(c.type))
+      return tell("Restore this session to continue working in it.");
+    const active = "project" in c ? projects.get(c.project)?.mission : undefined;
+    if (active?.sessionParent && !active.checkout) {
+      if (c.type === "say" && jobs.has(active.meta.id)) return tell("Wait for the coding workspace to open before sending.");
+      if (c.type === "set-permission" && c.level !== "read") return tell("Enable coding to give this session write access.");
+    }
     switch (c.type) {
       case "look": {
         const p = projects.get(c.project);
@@ -302,14 +329,83 @@ export async function createSoloEngine(options: SoloOptions): Promise<SoloEngine
         team?.conductor.command(crew(c.project), c); // what the member had in hand goes on without it
         return changed();
       }
+      case "create-session": {
+        const host = options.worktrees;
+        const parent = projects.get(c.project);
+        if (!host || !parent || parent.mission.sessionParent || !ID.test(c.id) || projects.has(c.id) || creating.has(c.id)) return;
+        return sessionJob(parent.id, async () => {
+          creating.add(c.id);
+          try {
+            const created = await host.create(parent.folder, c.id).catch(error => {
+              complain("The chat opened without a coding checkout.", error);
+              return null;
+            });
+            const folder = created?.folder ?? parent.folder;
+            const checkout = created ? { parent: parent.id, branch: created.branch, baseBranch: created.baseBranch, baseCommit: created.baseCommit, repository: created.repository } : undefined;
+            const fact: Extract<Fact, { type: "created" }> = {
+              type: "created", at: clock.now(), id: c.id, name: parent.mission.meta.name, repo: folder, folder,
+              parent: parent.id, checkout, fresh: false, team: defaults.get(parent.id)!, permission: checkout ? NEW_PROJECT_PERMISSION : "read",
+            };
+            await logs.append(PROJECT_LOG + c.id, [fact]);
+            projects.set(c.id, begin(fact));
+            set({ type: "opened", at: clock.now(), id: c.id });
+          } finally { creating.delete(c.id); }
+        });
+      }
+      case "enable-session-coding": {
+        const p = projects.get(c.project);
+        const root = p?.mission.sessionParent && projects.get(p.mission.sessionParent);
+        const host = options.worktrees;
+        if (!p || !root || !host || p.mission.checkout) return;
+        if (p.mission.team.some(r => crewOf.busy(p.id, r.id))) return tell("Wait for the current reply before enabling coding.");
+        return sessionJob(p.id, async () => {
+          const created = await host.create(root.folder, p.id, true);
+          if (!created) return;
+          const { folder, ...refs } = created;
+          crewOf.forget(p.id);
+          record(p.id, { type: "session-checkout", at: clock.now(), folder, checkout: { parent: root.id, ...refs }, permission: NEW_PROJECT_PERMISSION });
+        });
+      }
+      case "rename-session": {
+        const title = c.title.trim().slice(0, 120);
+        if (title) record(c.project, { type: "session-named", at: clock.now(), title });
+        return changed();
+      }
+      case "archive-session": {
+        const p = projects.get(c.project);
+        if (!p || jobs.has(c.project) || p.mission.team.some(r => crewOf.busy(p.id, r.id))) return tell("Stop active work before archiving this session.");
+        record(c.project, { type: "session-archived", at: clock.now(), archived: c.archived });
+        return changed();
+      }
+      case "review-session":
+      case "integrate-session": {
+        const p = projects.get(c.project);
+        const checkout = p?.mission.checkout;
+        const host = options.worktrees;
+        const root = checkout && projects.get(checkout.parent);
+        if (!host || !p || !checkout || !root) return;
+        return sessionJob(p.id, async () => {
+          if (c.type === "review-session") {
+            reviews.delete(p.id);
+            reviews.set(p.id, await host.review(p.folder, checkout, p.work.approved?.branch));
+          } else {
+            const review = reviews.get(p.id);
+            if (!review || review.dirty || review.head !== c.head) throw new Error("Review the committed session changes before integrating.");
+            await host.integrate(root.folder, p.folder, checkout, c.head, p.work.approved?.branch);
+            reviews.delete(p.id);
+            tell("Integrated session changes into " + checkout.baseBranch + ".");
+          }
+        });
+      }
       case "create-mission": {
-        if (projects.has(c.id)) return; // the same command arriving twice makes one project
+        if (projects.has(c.id) || creating.has(c.id)) return; // the same command arriving twice makes one project
         if (!ID.test(c.id)) throw new Error(`Not a project's id: ${JSON.stringify(c.id)}`);
         if (!ABSOLUTE.test(c.folder)) throw new Error("A project needs the folder it is in.");
         const lead = c.team.find((t) => t.kind === "orchestrator") ?? library.find((t) => t.kind === "orchestrator")!;
         const members: Member[] = [lead, ...c.team.filter((t) => t.kind !== "orchestrator")].map((t: AgentTemplate & { reasoning?: string }, i) =>
           memberOf({ ...t, id: i === 0 ? "orchestrator" : `${t.id}-${newId()}`, templateId: t.id, reasoning: t.reasoning }));
         const fact: Fact = { type: "created", at: clock.now(), id: c.id, name: c.name, repo: c.repo, folder: c.folder, fresh: c.fresh, team: members, permission: NEW_PROJECT_PERMISSION };
+        defaults.set(c.id, members);
         projects.set(c.id, begin(fact as Extract<Fact, { type: "created" }>));
         keep(PROJECT_LOG + c.id, fact);
         settings = { ...settings, open: "" }; // so that opening it is written down even if it was the last one looked at
@@ -319,6 +415,9 @@ export async function createSoloEngine(options: SoloOptions): Promise<SoloEngine
       // as they are, the team's branches included; only the worktrees Shiproom made for it outside it go.
       case "remove-mission": {
         if (!projects.has(c.id)) return;
+        if (jobs.has(c.id) || [...projects.values()].some(p => p.mission.sessionParent === c.id)) return tell("Remove this project's sessions first.");
+        defaults.delete(c.id);
+        reviews.delete(c.id);
         const gone = team ? crew(c.id) : null;
         crewOf.forget(c.id);
         projects.delete(c.id);
@@ -344,7 +443,7 @@ export async function createSoloEngine(options: SoloOptions): Promise<SoloEngine
       // Plans, decisions and reviews belong to the team engine. Without one they change nothing.
       default: {
         const id = "project" in c && typeof c.project === "string" ? c.project : null;
-        if (team && id && projects.has(id)) team.conductor.command(crew(id), c);
+        if (team && id && projects.has(id) && !(active?.sessionParent && !active.checkout)) team.conductor.command(crew(id), c);
         return;
       }
     }
@@ -365,6 +464,8 @@ export async function createSoloEngine(options: SoloOptions): Promise<SoloEngine
     if (facts.length < entries.length) complain(`${entries.length - facts.length} entr${entries.length - facts.length === 1 ? "y" : "ies"} of the log "${name}" were not facts this version knows and were left out.`);
     const p = fold(facts);
     if (!p || PROJECT_LOG + p.id !== name) { complain(`The log "${name}" does not describe a project and was left alone.`); continue; }
+    const created = facts.find(f => f.type === "created");
+    if (created && !p.mission.sessionParent) defaults.set(p.id, created.team);
     projects.set(p.id, p);
     const cut = cutOff(facts, p, clock.now());
     if (cut) record(p.id, cut);

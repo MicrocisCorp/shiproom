@@ -349,6 +349,7 @@ export function reduce(s: State, a: Action): State {
       };
     });
 
+    case "enable-session-coding": case "create-session": case "archive-session": case "rename-session": case "review-session": case "integrate-session": return s;
     case "create-mission": {
       const id = a.id;
       if (s.missions.some((m) => m.meta.id === id)) return s; // the same command arriving twice makes one project
