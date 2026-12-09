@@ -94,6 +94,7 @@ export function begin(f: Extract<Fact, { type: "created" }>): Project {
   return {
     id: f.id, folder: f.folder, createdAt: f.at, sessions: {}, work: NO_WORK,
     mission: {
+      sessionParent: f.parent ?? f.checkout?.parent, checkout: f.checkout,
       meta: { id: f.id, name: f.name, goal: "", repo: f.repo, deadline: "", daysLeft: 0, projected: "—", health: "paused", progress: 0, needsYou: 0 },
       phase: "ready", brief: null, team: f.team.map((m) => roleOf(m)), decisions: [], answers: {}, discussions: {}, events: [], milestones: [],
       changeSets: [], history: [], paused: false, planNote: "", impacts: [], changes: [], planLog: [], unseen: [], reviews: {}, fresh: f.fresh,
@@ -133,10 +134,17 @@ export function step(p: Project, f: Fact): Project {
         mission: { ...m, phase: "ready", meta: { ...m.meta, needsYou: Math.max(0, m.meta.needsYou - 1) },
           brief: null, proposal: undefined, requestId: undefined, requirements: undefined, estimate: undefined, milestones: [], specification: f.documents } };
     }
+    case "session-checkout": {
+      const sessions = Object.fromEntries(Object.entries(p.sessions).map(([role, prior]) => [role, { ...prior, folder: prior.folder ?? p.folder }]));
+      return { ...p, folder: f.folder, sessions, mission: { ...m, permission: f.permission, checkout: f.checkout, meta: { ...m.meta, repo: f.folder } } };
+    }
+    case "session-named": return to({ ...m, sessionTitle: f.title });
+    case "session-archived": return to({ ...m, archived: f.archived });
     case "created": return p; // a project is created once
     case "owner-said": {
       const lead = m.team.find((r) => r.kind === "orchestrator");
-      const next = said(m, { id: f.id, kind: "you", from: "You", time, at: f.at, body: f.text, attachments: f.attachments });
+      const titled = m.sessionTitle ? m : { ...m, sessionTitle: f.text.trim().split(/\s+/).join(" ").slice(0, 64) || "Attachments" };
+      const next = said(titled, { id: f.id, kind: "you", from: "You", time, at: f.at, body: f.text, attachments: f.attachments });
       return to(lead ? patchRole(next, lead.id, (r) => printed(r, { t: "prompt", s: `> ${f.text}` })) : next);
     }
     case "session-started": {

@@ -4,8 +4,9 @@
 // (electron/main.cjs hands it a way to post to the window and passes on what the window says).
 import { serveEngine, type Engine } from "@shiproom/engine-port";
 import { createSoloEngine } from "@shiproom/engine-solo";
-import { fileLogs, nodeClock, nodeProcesses } from "@shiproom/host-node";
+import { fileLogs, nodeClock, nodeGit, nodeProcesses, nodeToolServer, sessionWorktrees } from "@shiproom/host-node";
 import { claudeCode, codex } from "@shiproom/providers";
+import { createTeam } from "virtual:shiproom-team";
 
 import { mkdir, readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -58,6 +59,9 @@ export async function startHost(options: HostOptions): Promise<Host> {
   const store = options.bundledProviderDir;
   const env = { ...options.env, PATH: store ? [store,"/usr/bin","/bin"].join(":") : process.platform === "win32" ? options.env.PATH ?? options.env.Path : [options.env.PATH, join(runtime, "bin"), "/opt/homebrew/bin", "/usr/local/bin"].filter(Boolean).join(":") };
   const machine = nodeProcesses(env, !store);
+  // With the team engine, every member runs and answers through Shiproom's tools; without it, the Project Lead alone.
+  const tools = createTeam ? nodeToolServer({ onError: options.onError }) : null;
+  const team = createTeam && tools ? { conductor: createTeam({ readSpecification: featureDocuments, git: nodeGit(), worktrees: options.worktrees, chooseRepository: options.chooseRepository }), tools } : undefined;
   const profileDir = join(options.folder, "providers");
   const probeDir = join(options.folder, "cli-check");
   await Promise.all([mkdir(profileDir, { recursive: true }), mkdir(probeDir, { recursive: true })]);
@@ -77,7 +81,8 @@ export async function startHost(options: HostOptions): Promise<Host> {
   }
   const logs = fileLogs(options.folder);
   const engine = await createSoloEngine({
-    backgroundProviderCheck: true,
+    team, teamAllowed: options.teamAllowed, backgroundProviderCheck: true,
+    worktrees: sessionWorktrees(join(options.worktrees, "sessions"), options.chooseRepository),
     // Every tool this version can run: each is looked for on the machine, and what is not there is shown with how to install it.
     providers,
     logs: { ...logs, async append(name, entries) {
@@ -114,10 +119,14 @@ export async function startHost(options: HostOptions): Promise<Host> {
     specificationTemplate: (id, kind) => specificationTemplate(projectFolder(id), kind),
     specifications: id => discoverSpecifications(projectFolder(id)),
     documents: (id, path) => featureDocuments(projectFolder(id), path),
-    saveDocument: (id, path, expected, content) => saveSpecification(projectFolder(id), path, expected, content),
+    async saveDocument(id, path, expected, content) {
+      const m = engine.snapshot().missions.find(m => m.meta.id === id);
+      if (m?.sessionParent && !m.checkout) throw Error("Enable coding in this session before saving project files.");
+      return saveSpecification(projectFolder(id), path, expected, content);
+    },
     activeWork: () => installs.size > 0 || engine.snapshot().missions.some(m => m.team.some(r => ["working","reviewing","waiting"].includes(r.status))),
     receive: (message) => handler(message),
-    async stop() { stopServing(); await engine.stop(); },
+    async stop() { stopServing(); await engine.stop(); await tools?.stop(); },
     async installProvider(id, requested, confirm) {
       if (store) throw Error("Providers in this edition are installed through App Store updates.");
       const pending = installs.get(id);

@@ -3,8 +3,9 @@
 // repository configures to run is run: hooks and the fsmonitor are off, every transport is off, and a diff
 // never starts an external diff or text conversion program. A commit carries the owner's own git identity.
 import { execFile } from "node:child_process";
-import { mkdir, rm } from "node:fs/promises";
-import { dirname } from "node:path";
+import { mkdir, realpath, rm } from "node:fs/promises";
+import type { CheckoutRefs, SessionWorktrees } from "@shiproom/host-port";
+import { dirname, isAbsolute, join, relative, sep } from "node:path";
 import type { DiffLine, FileDiff, Git } from "@shiproom/host-port";
 
 const INERT = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "protocol.allow=never", "-c", "advice.detachedHead=false", "-c", "color.ui=false"];
@@ -155,6 +156,90 @@ export function nodeGit(): Git {
       if (r.code === 0) return { conflicts: [] };
       const u = await run(worktree, ["diff", "--name-only", "--diff-filter=U", "--no-ext-diff"]);
       return { conflicts: u.out.split("\n").map((x) => x.trim()).filter(Boolean) };
+    },
+  };
+}
+
+// Each new task starts at a committed revision of the owner's selected repository.
+async function childRepository(project: string, candidate: string) {
+  const base = await realpath(project);
+  const repo = await realpath(candidate);
+  const path = relative(base, repo);
+  if (!path || path === ".." || path.startsWith(".." + sep) || isAbsolute(path))
+    throw new Error("Choose a repository inside the project folder.");
+  return { path, repo };
+}
+
+export function sessionWorktrees(storage: string, choose?: (folder: string) => Promise<string | null>): SessionWorktrees {
+  const currentBranch = async (folder: string) => (await run(folder, ["symbolic-ref", "--quiet", "--short", "HEAD"])).out.trim();
+  const status = async (folder: string) => (await run(folder, ["status", "--porcelain=v1", "--untracked-files=normal"])).out;
+  async function sessionHead(folder: string, checkout: CheckoutRefs, teamBranch?: string) {
+    if (await currentBranch(folder) !== checkout.branch) throw new Error("Restore the session branch before reviewing it.");
+    const head = await resolve(folder, "HEAD");
+    if (!head) throw new Error("The session checkout has no commit.");
+    if (!teamBranch) return head;
+    const assembled = await resolve(folder, "refs/heads/" + branchName(teamBranch));
+    if (!assembled) throw new Error("The team's assembled branch is missing.");
+    const common = await nodeGit().mergeBase(folder, head, assembled);
+    if (common === assembled) return head;
+    if (common === head) return assembled;
+    throw new Error("Merge the team's assembled branch into the session checkout, then review again.");
+  }
+  return {
+    async create(repo: string, id: string, interactive = false) {
+      if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,80}$/.test(id)) throw new Error("Invalid session ID.");
+      const prefix = await run(repo, ["rev-parse", "--show-prefix"], { ok: [0, 128] });
+      if (!interactive && (prefix.code || prefix.out.trim())) return null;
+      let repository: string | undefined;
+      if ((prefix.code || prefix.out.trim()) && choose) {
+        const picked = await choose(repo);
+        if (!picked) return null;
+        const child = await childRepository(repo, picked);
+        repo = child.repo;
+        repository = child.path;
+        if ((await run(repo, ["rev-parse", "--show-prefix"])).out.trim()) throw new Error("Choose the root of a Git repository.");
+      } else if (prefix.code) throw new Error("Start a Git repository and make a first commit to create an isolated session.");
+      else if (prefix.out.trim()) throw new Error("Open the repository root to create an isolated session.");
+      const baseBranch = await currentBranch(repo).catch(() => "");
+      if (!baseBranch && !interactive) return null;
+      if (!baseBranch) throw new Error("Check out a named Git branch to enable coding.");
+      const baseCommit = await resolve(repo, "refs/heads/" + baseBranch);
+      if (!baseCommit && !interactive) return null;
+      if (!baseCommit) throw new Error("Make a first Git commit before starting another session.");
+      const branch = "shiproom/session-" + id;
+      const folder = join(storage, id);
+      await mkdir(storage, { recursive: true });
+      await run(repo, ["worktree", "add", "-b", branch, folder, baseCommit]);
+      return { branch, baseBranch, baseCommit, folder, repository };
+    },
+    async review(folder: string, checkout: CheckoutRefs, teamBranch?: string) {
+      const head = await sessionHead(folder, checkout, teamBranch);
+      const files = await status(folder);
+      const patch = (await run(folder, ["diff", "--no-ext-diff", "--no-textconv", commitId(checkout.baseCommit), ...(files ? [] : [head]), "--"])).out;
+      const preview = [files.trimEnd(), patch].filter(Boolean).join("\n\n");
+      return { head, dirty: !!files, patch: preview.length > 100000 ? preview.slice(0, 100000) + "\n… Diff truncated. Review the full diff in the checkout." : preview };
+    },
+    async integrate(repo: string, folder: string, checkout: CheckoutRefs, expected: string, teamBranch?: string) {
+      if (checkout.repository) repo = (await childRepository(repo, join(repo, checkout.repository))).repo;
+      const head = commitId(expected);
+      if (await sessionHead(folder, checkout, teamBranch) !== head || await status(folder))
+        throw new Error("The session changed. Commit your edits and review again.");
+      if (await currentBranch(repo) !== checkout.baseBranch || await status(repo))
+        throw new Error("Integration needs a clean project checkout on " + checkout.baseBranch + ".");
+      const ours = await resolve(repo, "HEAD");
+      if (!ours) throw new Error("The project checkout has no commit.");
+      const merged = await run(repo, ["merge-tree", "--write-tree", "--name-only", "--no-messages", ours, head], { ok: [0, 1] });
+      if (merged.code) throw new Error("Integration conflicts in " + merged.out.trim().split("\n").slice(1).join(", ") + ". Resolve them on the session branch and review again.");
+      // Apply only the previewed merge. If the destination advances in the meantime Git
+      // refuses the fast-forward instead of starting a different, possibly conflicting merge.
+      const common = await nodeGit().mergeBase(repo, ours, head);
+      if (common === head) return;
+      const tree = merged.out.trim().split("\n")[0];
+      const result = common === ours ? head : (await run(repo, [
+        "commit-tree", commitId(tree), "-p", ours, "-p", head, "-m", "Integrate " + checkout.branch,
+      ])).out.trim();
+      if (await currentBranch(repo) !== checkout.baseBranch) throw new Error("The project branch changed. Review again.");
+      await run(repo, ["merge", "--ff-only", commitId(result)]);
     },
   };
 }

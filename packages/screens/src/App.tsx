@@ -1,9 +1,10 @@
+import { SessionList, SessionControls } from "./shell/Sessions";
 import { Feedback } from "./settings/Feedback";
 import { UpgradePrompt } from "./settings/Subscription";
 import { ConnectCli } from "./settings/ConnectCli";
 import type { MissionState } from "@shiproom/protocol";
-import { useState, useEffect, type CSSProperties, type ReactNode } from "react";
-import { Users, Trash2, RotateCcw, Plug, Info, Zap, Cpu, SlidersHorizontal, Shield, Mic, CalendarCheck, Check, ClipboardCheck, OctagonAlert, PencilRuler, TriangleAlert, ChevronLeft, ChevronRight, CircleDot, ClipboardPen, MessageCircle, Pause, Play, Plus, Settings as SettingsIcon, Phone, CalendarClock, FolderGit2, PanelLeft, PanelRight, Hand } from "lucide-react";
+import { useState, useEffect, useEffectEvent, useRef, type CSSProperties, type ReactNode } from "react";
+import { Users, Trash2, RotateCcw, Plug, Info, Zap, Cpu, SlidersHorizontal, Shield, Mic, CalendarCheck, Check, ClipboardCheck, OctagonAlert, PencilRuler, TriangleAlert, ChevronLeft, ChevronRight, CircleDot, ClipboardPen, MessageCircle, Pause, Play, FolderOpen, Settings as SettingsIcon, Phone, CalendarClock, FolderGit2, PanelLeft, PanelRight, Hand } from "lucide-react";
 import type { View } from "@shiproom/protocol";
 import { useStore, type ToastKind } from "./state/store";
 import { talking, talkingWord } from "./parts/standing";
@@ -11,6 +12,7 @@ import { useOpen } from "./shell/links";
 import { PaneEdge, usePaneOpen, usePaneWidth, type PaneSize } from "./shell/panes";
 import { OpenLink } from "@shiproom/catalog";
 import { Briefing } from "./briefing/Stream";
+import { renderTeamOverview } from "./briefing/Pulse";
 import { Agents } from "./team/Agents";
 import { Changes } from "./changes/Changes";
 import { Plan } from "./plan/Plan";
@@ -21,6 +23,7 @@ import { Onboarding } from "./setup/Onboarding";
 import { AddAgentSheet } from "./team/AddAgent";
 import { AgentEditorSheet, TemplateEditorSheet } from "./team/AgentEditor";
 import { AddCliSheet, CallOverlay } from "./settings/Sheets";
+import { openFolder, onboarded, type FolderScan, type OpenMode } from "./host/folder";
 import { openerFor } from "./host/open";
 
 // `team` marks what only a whole team produces: changes to review, a plan, decisions, catches. An engine
@@ -46,10 +49,11 @@ const toastIcons = { info: Info, success: Check, warning: TriangleAlert, error: 
 
 // The project list: as wide as the owner drags it, within reason, and it can be closed altogether.
 const PROJECTS: PaneSize = { initial: 248, min: 200, max: 420 };
+const TEAM_OVERVIEW: PaneSize = { initial: 340, min: 280, max: 560 };
 
 // How many things are waiting for the owner: an agent's question, open decisions, changes to confirm, and a proposal to approve.
 const asking = (m: MissionState) => m.events.filter((e) => e.approval?.state === "waiting").length;
-const openCount = (m: MissionState) => asking(m) + m.decisions.filter((d) => !m.answers[d.id]).length + m.impacts.filter((x) => x.status === "pending" || x.status === "assessing").length + (m.phase === "plan-review" ? 1 : 0);
+const openCount = (m: MissionState) => asking(m) + m.decisions.filter((d) => !m.answers[d.id]).length + m.impacts.filter((x) => x.status === "pending").length + (m.phase === "plan-review" ? 1 : 0);
 
 // The whole interface. Every link in agent-written text opens through the one opener, provided here.
 export function App({ updateControl }: { updateControl?: ReactNode } = {}) {
@@ -66,7 +70,50 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
   const [feedback, setFeedback] = useState(false);
   const [sideOpen, setSideOpen] = usePaneOpen("projects");
   const [railOpen, setRailOpen] = usePaneOpen("rail");
+  const [railWidth, setRailWidth] = usePaneWidth("rail", TEAM_OVERVIEW);
   const [sideWidth, setSideWidth] = usePaneWidth("projects", PROJECTS);
+
+  const [folder, setFolder] = useState<FolderScan | null>(null);
+  const [opening, setOpening] = useState<OpenMode | null>(null);
+  const [folderError, setFolderError] = useState<string | null>(null);
+  const picking = useRef(false);
+  const nativeOpen = window.shiproom?.onOpenFolderRequested;
+
+  const chooseFolder = async (mode: OpenMode, fromMenu = false) => {
+    if (picking.current) return;
+    picking.current = true;
+    setOpening(mode);
+    setFolderError(null);
+    const result = await openFolder(mode);
+    picking.current = false;
+    setOpening(null);
+    if (!result.ok) {
+      if (result.reason === "cancelled") return;
+      const message = result.reason === "no-access"
+        ? `Shiproom doesn't have permission to read ${result.path}. Allow access to the folder, then open it again.`
+        : "That folder couldn't be read. Check that it still exists, then open it again.";
+      if (fromMenu) toast(message, "error");
+      else setFolderError(message);
+      return;
+    }
+    const selected = result.folder;
+    const root = state.missions.find(m => !m.sessionParent && (m.meta.repo === selected.display || m.meta.repo === selected.path));
+    setFeedback(false);
+    if (root) {
+      onboarded.set(true);
+      dispatch({ type: "setup", mode: null });
+      dispatch({ type: "select-mission", id: mission?.sessionParent === root.meta.id ? mission.meta.id : root.meta.id });
+      return;
+    }
+    setFolder(selected);
+    dispatch({ type: "setup", mode: setup ?? "new-project" });
+  };
+  const fromFileMenu = useEffectEvent(() => { void chooseFolder("existing", true); });
+  useEffect(() => nativeOpen?.(() => fromFileMenu()), [nativeOpen]);
+  useEffect(() => {
+    if (!setup) { setFolder(null); setFolderError(null); }
+  }, [setup]);
+  const folderSetup = { folder, opening, problem: folderError, onOpen: chooseFolder };
 
   useEffect(() => {
     // Chromium can match :focus-visible on a native select even when a mouse opened it.
@@ -93,10 +140,11 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || setup) return;
+      if (!(e.metaKey || e.ctrlKey)) return;
+      if (!nativeOpen && e.key === "o") { e.preventDefault(); fromFileMenu(); return; }
+      if (setup) return;
       const n = Number(e.key);
       if (n >= 1 && n <= shown.length) { dispatch({ type: "view", view: shown[n - 1].id }); e.preventDefault(); }
-      if (e.key === "n") { dispatch({ type: "setup", mode: "new-project" }); e.preventDefault(); }
       if (e.key === ",") { dispatch({ type: "view", view: "settings" }); e.preventDefault(); }
       if (e.key === "b") { setSideOpen((open) => !open); e.preventDefault(); }
       if (e.key === "[") { history.back(); e.preventDefault(); }
@@ -107,7 +155,7 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
     window.addEventListener("keydown", onKey);
     window.addEventListener("mouseup", onMouse);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("mouseup", onMouse); };
-  }, [dispatch, setup, shown, setSideOpen]);
+  }, [dispatch, setup, shown, setSideOpen, nativeOpen]);
 
   const ToastIcon = state.toast && toastIcons[state.toast.kind];
   const overlays = (
@@ -123,7 +171,8 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
   );
   // The first run stands in for the app: nothing behind it to look at or run until it is done. With no
   // project yet there is nothing else to show.
-  if (setup === "first-run" || !mission) return <><Onboarding firstRun />{overlays}</>;
+  if (setup === "first-run" || !mission) return <><Onboarding firstRun {...folderSetup} />{overlays}</>;
+  const overview = at === "briefing" && state.runsTeam ? renderTeamOverview(mission, state.scripted, needsYou) : null;
 
   return (
     <>
@@ -137,7 +186,7 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
         <div className="side-label">
           Projects
         </div>
-        {(["active", "finished"] as const).map((group) => {
+        {state.sessionsEnabled ? <SessionList /> : (["active", "finished"] as const).map((group) => {
           const list = state.missions.filter((m) => (m.meta.health === "done") === (group === "finished"));
           if (!list.length) return null;
           return (
@@ -165,10 +214,10 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
             </div>
           );
         })}
-        <button onClick={() => dispatch({ type: "setup", mode: "new-project" })}
+        {!nativeOpen && <button onClick={() => void chooseFolder("existing", true)} disabled={!!opening}
           className="mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] text-fg-2 hover:bg-line hover:text-fg">
-          <Plus size={14} className="shrink-0 text-fg-3" /> Add a project<span className="ml-auto text-2xs text-fg-3">⌘N</span>
-        </button>
+          <FolderOpen size={14} className="shrink-0 text-fg-3" /> Open Folder…
+        </button>}
 
         <div className="side-foot">
           {updateControl}
@@ -186,7 +235,7 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
         {sideOpen && <PaneEdge side="left" width={sideWidth} size={PROJECTS} onWidth={setSideWidth} label="Project list width" />}
       </aside>
 
-      <main className="main">
+      <main key={mission.meta.id} className="main">
         {view === "settings" ? (
           <>
             <div className="topbar"><NavButtons /><h1>Settings</h1><div className="spacer" /></div>
@@ -197,7 +246,7 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
             <div className="topbar project-topbar">
               <NavButtons />
               <div className="project-heading">
-                <h1 title={mission.meta.name}>{mission.meta.name}</h1>
+                <h1 className="sr-only">{mission.meta.name}</h1>
                 <HeaderFacts />
               </div>
               {state.scripted && <span className="preview-banner"><CircleDot size={11} /> UI preview · mock data</span>}
@@ -212,7 +261,7 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
                   </button>
                 </div>
               )}
-              {at === "briefing" && state.runsTeam && (
+              {overview && (
                 <button className="btn" aria-controls="team-pulse" aria-expanded={railOpen}
                   aria-label={railOpen ? "Close team overview" : "Open team overview"}
                   title={railOpen ? "Close team overview" : "Open team overview"}
@@ -221,26 +270,37 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
                 </button>
               )}
             </div>
-            <nav className="tabs" role="tablist">
-              {shown.map((t, i) => (
-                <button key={t.id} role="tab" aria-selected={at === t.id} className={`tab ${at === t.id ? "active" : ""}`} onClick={() => dispatch({ type: "view", view: t.id })} title={`⌘${i + 1}`}>
-                  {t.label}
-                  {t.id === "briefing" && needsYou > 0 && <span className="count">{needsYou}</span>}
-                  {mission.unseen.includes(t.id) && at !== t.id && <span className="updated-dot" role="img" aria-label="Unread updates" title="Unread updates" />}
-                  {t.id === "agents" && <span className="count n" title={`Project Lead + ${mission.team.length - 1} agents`}>{mission.team.length}</span>}
-                  {t.id === "changes" && mission.changeSets.length > 0 && <span className="count n">{mission.changeSets.length}</span>}
-                  {t.id === "decisions" && mission.history.length > 0 && <span className="count n">{mission.history.length}</span>}
-                  {t.id === "catches" && !!mission.catches?.length && <span className="count n">{mission.catches.length}</span>}
-                </button>
-              ))}
-            </nav>
-            <div className={at === "briefing" ? "content briefing-viewport" : "content"}>
-              {at === "briefing" && <Briefing showRail={state.runsTeam && railOpen} />}
-              {at === "agents" && <Agents />}
-              {at === "changes" && <Changes />}
-              {at === "plan" && <Plan key={mission.meta.id} />}
-              {at === "decisions" && <Decisions />}
-              {at === "catches" && <Catches />}
+            <div className="flex min-h-0 flex-1">
+              <div className="flex min-w-0 flex-1 flex-col">
+                <nav className="tabs" role="tablist">
+                  {shown.map((t, i) => (
+                    <button key={t.id} role="tab" aria-selected={at === t.id} className={`tab ${at === t.id ? "active" : ""}`} onClick={() => dispatch({ type: "view", view: t.id })} title={`⌘${i + 1}`}>
+                      {t.label}
+                      {t.id === "briefing" && needsYou > 0 && <span className="count">{needsYou}</span>}
+                      {mission.unseen.includes(t.id) && at !== t.id && <span className="updated-dot" role="img" aria-label="Unread updates" title="Unread updates" />}
+                      {t.id === "agents" && <span className="count n" title={`Project Lead + ${mission.team.length - 1} agents`}>{mission.team.length}</span>}
+                      {t.id === "changes" && mission.changeSets.length > 0 && <span className="count n">{mission.changeSets.length}</span>}
+                      {t.id === "decisions" && mission.history.length > 0 && <span className="count n">{mission.history.length}</span>}
+                      {t.id === "catches" && !!mission.catches?.length && <span className="count n">{mission.catches.length}</span>}
+                    </button>
+                  ))}
+                </nav>
+                {state.sessionsEnabled && <SessionControls />}
+                <div className={at === "briefing" ? "content briefing-viewport" : "content"}>
+                  {at === "briefing" && <Briefing />}
+                  {at === "agents" && <Agents />}
+                  {at === "changes" && <Changes />}
+                  {at === "plan" && <Plan key={mission.meta.id} />}
+                  {at === "decisions" && <Decisions />}
+                  {at === "catches" && <Catches />}
+                </div>
+              </div>
+              {overview && railOpen && (
+                <div className="relative shrink-0" style={{ width: railWidth }}>
+                  <PaneEdge side="right" width={railWidth} size={TEAM_OVERVIEW} onWidth={setRailWidth} label="Team rail width" />
+                  {overview}
+                </div>
+              )}
             </div>
           </>
         )}
@@ -251,7 +311,7 @@ function Shell({ updateControl }: { updateControl?: ReactNode }) {
       {sheet?.kind === "template" && <TemplateEditorSheet template={sheet.template} isNew={sheet.isNew} />}
       {sheet?.kind === "call" && <CallOverlay />}
     </div>
-    {setup === "new-project" && <Onboarding firstRun={false} />}
+    {setup === "new-project" && <Onboarding firstRun={false} {...folderSetup} />}
     {overlays}
     </>
   );
@@ -278,12 +338,12 @@ function projectStatus(m: MissionState, { scripted, runsTeam }: { scripted: bool
   const one = (label: string, cls: string, icon: ReactNode) => ({ label, cls, icon: i(icon), heading: label });
   // With real agents a project with no plan is a conversation: nothing is waiting, unless an answer is on its way.
   // An agent that stopped to ask is waiting on the owner, whatever else is true of the project.
-  if (asking(m)) return one(asking(m) === 1 ? "Waiting for your approval" : `${asking(m)} approvals waiting`, "text-warn", <Hand size={11} />);
+  if (asking(m)) return one(asking(m) === 1 ? "Waiting for your approval" : `${asking(m)} approvals waiting`, "text-waiting", <Hand size={11} />);
   const talk = talking(m, scripted);
   if (talk) return talk === "answering" ? one(talkingWord(talk, runsTeam), "text-accent", <MessageCircle size={11} />) : one(talkingWord(talk, runsTeam), "text-fg-3", <MessageCircle size={11} />);
-  if (m.phase === "ready") return one("Waiting for your request", "text-warn", <MessageCircle size={11} />);
+  if (m.phase === "ready") return one("Waiting for your request", "text-waiting", <MessageCircle size={11} />);
   if (m.phase === "drafting") return one("Sizing your request", "text-accent", <PencilRuler size={11} />);
-  if (m.phase === "plan-review") return one("Waiting for your approval", "text-warn", <ClipboardCheck size={11} />);
+  if (m.phase === "plan-review") return one("Waiting for your approval", "text-waiting", <ClipboardCheck size={11} />);
   if (m.paused) return one("Paused", "text-fg-3", <Pause size={11} />);
   if (m.meta.health === "done") return { ...one("Shipped", "text-fg-3", <Check size={11} />), label: m.meta.projected };
   const n = openCount(m);

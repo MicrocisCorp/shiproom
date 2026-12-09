@@ -109,3 +109,15 @@ export interface ToolServer {
   /** Stops serving. */
   stop(): Promise<void>;
 }
+
+export interface CheckoutRefs {
+  repository?: string; // Relative path when the chosen repo is inside the project folder.
+  branch: string;
+  baseBranch: string;
+  baseCommit: string;
+}
+export interface SessionWorktrees {
+  create(repo: string, id: string, interactive?: boolean): Promise<(CheckoutRefs & { folder: string }) | null>;
+  review(folder: string, checkout: CheckoutRefs, teamBranch?: string): Promise<{ head: string; dirty: boolean; patch: string }>;
+  integrate(repo: string, folder: string, checkout: CheckoutRefs, head: string, teamBranch?: string): Promise<void>;
+}

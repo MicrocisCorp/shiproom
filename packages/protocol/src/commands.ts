@@ -42,6 +42,12 @@ export type Command =
   // Projects.
   // `repo` is the folder as the owner reads it (~/Code/notes); `folder` is where it is on this machine.
   | { type: "create-mission"; id: string; name: string; repo: string; folder: string; fresh: boolean; team: AgentTemplate[] }
+  | { type: "enable-session-coding"; project: string }
+  | { type: "create-session"; project: string; id: string }
+  | { type: "rename-session"; project: string; title: string }
+  | { type: "archive-session"; project: string; archived: boolean }
+  | { type: "review-session"; project: string }
+  | { type: "integrate-session"; project: string; head: string }
   | { type: "remove-mission"; id: string }
   // Settings that belong to no project.
   | { type: "team-speed"; speed: import("./session").TeamSpeed }
@@ -113,6 +119,12 @@ const FIELDS: { [T in Command["type"]]: Record<Exclude<keyof Extract<Command, { 
   "answer-permission": { project: name, request: text, allow: flag, remember: maybe(flag), answers: maybe(isAnswers) },
   "note-act": { project: name, csId: name, path: text, line: number, role: text, act: oneOf("apply", "dismiss", "defer"), reason: maybe(text) },
   "create-mission": { id: name, name: text, repo: text, folder: text, fresh: flag, team: listOf(template) },
+  "enable-session-coding": { project: name },
+  "create-session": { project: name, id: name },
+  "rename-session": { project: name, title: name },
+  "archive-session": { project: name, archived: flag },
+  "review-session": { project: name },
+  "integrate-session": { project: name, head: name },
   "remove-mission": { id: name },
   "team-speed": { speed: oneOf("provider", "standard", "fast") },
   "provider-mode": { provider: oneOf("claude", "codex"), mode: oneOf("default", "on", "off") },

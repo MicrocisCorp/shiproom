@@ -1,6 +1,6 @@
 import { providerIdentity } from "@shiproom/protocol";
 import { availableChoice } from "@shiproom/protocol";
-// First run and "Add a project" are one journey: open a code folder, choose the team (who makes the changes
+// First run and File → Open Folder are one journey: open a code folder, choose the team (who makes the changes
 // and who reviews them), see the path every task takes. That is all setup asks. What to build is never typed
 // into a form: the project opens on the Briefing, where the owner tells the Project Lead what they
 // want and it proposes a ticket, a milestone or a plan to approve. The first run adds the welcome and stands
@@ -9,7 +9,7 @@ import { availableChoice } from "@shiproom/protocol";
 // An engine that runs only the Project Lead has no team to choose and no path to show, so there setup is the
 // folder alone: the owner opens it and is talking to the Project Lead.
 import type { ProviderId } from "@shiproom/domain";
-import { useEffect, useRef, useState, type ReactNode, type RefObject, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Check, FileText, FolderGit2, FolderOpen, CircleGauge, GitBranch, Info, Layers, Package, Pencil, Plus, SlidersHorizontal, TriangleAlert, Users, Workflow, X } from "lucide-react";
 import { ModelSwitch } from "../parts/ModelSwitch";
 import { ProviderFix, ProviderSteps } from "../parts/ProviderFix";
@@ -22,7 +22,7 @@ import { accessOf, type AgentTemplate } from "@shiproom/domain";
 import { blankAgent } from "@shiproom/role-packs";
 import { providerIssue } from "@shiproom/protocol";
 import { AgentEditorSheet, type AgentDraft } from "../team/AgentEditor";
-import { hasSystemDialog, onboarded, openFolder, type FolderScan, type OpenMode } from "../host/folder";
+import { hasSystemDialog, onboarded, type FolderScan, type OpenMode } from "../host/folder";
 import { useStore } from "../state/store";
 
 type StepId = "start" | "team" | "flow";
@@ -43,12 +43,17 @@ type Choice = { model: string; provider: ProviderId; reasoning: string };
 const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const count = (n: number, word: string) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 
-export function Onboarding({ firstRun }: { firstRun: boolean }) {
+interface OnboardingProps {
+  firstRun: boolean;
+  folder: FolderScan | null;
+  opening: OpenMode | null;
+  problem: string | null;
+  onOpen: (mode: OpenMode) => void;
+}
+
+export function Onboarding({ firstRun, folder, opening, problem, onOpen }: OnboardingProps) {
   const { state, dispatch } = useStore();
   const [step, setStep] = useState<StepId>("start");
-  const [folder, setFolder] = useState<FolderScan | null>(null);
-  const [opening, setOpening] = useState<OpenMode | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
   const [preset, setPreset] = useState("app");
   const [chosen, setPicked] = useState<string[]>(presets[0].ids);
   const [choice, setChoice] = useState<Record<string, Choice>>({});
@@ -60,8 +65,6 @@ export function Onboarding({ firstRun }: { firstRun: boolean }) {
   const agents: AgentDraft[] = [...state.templates.map((t) => edits[t.id] ?? t), ...added];
   // A preset can name a template that was since deleted from the library: it is simply not on the team.
   const picked = chosen.filter((id) => agents.some((t) => t.id === id));
-  const alive = useRef(true);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const heading = useRef<HTMLHeadingElement>(null);
   // The welcome opens with focus on its primary action; the other steps on their heading.
   useEffect(() => { if (step !== "start") heading.current?.focus(); }, [step]);
@@ -85,18 +88,11 @@ export function Onboarding({ firstRun }: { firstRun: boolean }) {
     onboarded.set(true);
   };
 
-  const open = async (mode: OpenMode) => {
-    if (opening) return;
-    setOpening(mode);
-    setProblem(null);
-    const res = await openFolder(mode);
-    if (!alive.current) return;
-    setOpening(null);
-    if (res.ok && solo) return start(res.folder, ["orchestrator"], pick);
-    if (res.ok) { setFolder(res.folder); setStep("team"); return; }
-    if (res.reason === "no-access") setProblem(`macOS didn't let Shiproom read ${res.path}. Allow it in System Settings → Privacy & Security → Files and Folders, then open it again.`);
-    else if (res.reason !== "cancelled") setProblem("That project couldn't be read. Check that it still exists, then open it again.");
-  };
+  const useSelectedFolder = useEffectEvent((selected: FolderScan) => {
+    if (solo) start(selected, ["orchestrator"]);
+    else { setEditing(null); setStep("team"); }
+  });
+  useEffect(() => { if (folder) useSelectedFolder(folder); }, [folder]);
   const create = () => { if (folder && engineer) start(folder, ["orchestrator", ...picked.filter((x) => x !== "orchestrator")]); };
 
   // A new agent starts from a blank profile for its part of the team, with the review-round rule that part
@@ -134,7 +130,7 @@ export function Onboarding({ firstRun }: { firstRun: boolean }) {
     else if (step === "flow") create();
   };
   const back = () => setStep(step === "flow" ? "team" : "start");
-  // Closing without creating a project puts focus back where it was (the "Add a project" button).
+  // Closing without creating a project restores focus to the previous control.
   const opener = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null);
   // Setup can be left only when there is a project to go back to; the very first run has to open a folder.
   const canClose = state.missions.length > 0;
@@ -146,7 +142,6 @@ export function Onboarding({ firstRun }: { firstRun: boolean }) {
       if (state.sheet || editing) return; // a sheet on top (Add a provider, the agent editor) owns the keyboard
       if (e.key === "Escape") { if (step !== "start") back(); else if (canClose) close(); }
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && step !== "start") { e.preventDefault(); next(); }
-      if ((e.metaKey || e.ctrlKey) && e.key === "o" && step === "start") { e.preventDefault(); open("existing"); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -174,8 +169,8 @@ export function Onboarding({ firstRun }: { firstRun: boolean }) {
 
       <div className="setup-scroll">
         <div key={step} className="setup-step">
-          {step === "start" && <Start firstRun={firstRun} solo={solo} opening={opening} problem={problem} onOpen={open} />}
-          {step === "team" && folder && <Team heading={heading} folder={folder} opening={opening} problem={problem} onChangeFolder={() => open(fresh ? "new" : "existing")} preset={preset} agents={agents} picked={picked} pick={pick}
+          {step === "start" && <Start firstRun={firstRun} solo={solo} opening={opening} problem={problem} onOpen={onOpen} />}
+          {step === "team" && folder && <Team heading={heading} folder={folder} opening={opening} problem={problem} onChangeFolder={() => onOpen(fresh ? "new" : "existing")} preset={preset} agents={agents} picked={picked} pick={pick}
             onEdit={(id) => setEditing({ id })} onAdd={(kind) => setEditing({ draft: blank(kind) })}
             onPreset={(id) => { setPreset(id); setPicked(presets.find((p) => p.id === id)!.ids); }}
             onToggle={(id) => { if (id === "orchestrator") return; setPreset("custom"); setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id])); }}
@@ -235,7 +230,7 @@ function Start({ firstRun, solo, opening, problem, onOpen }: { firstRun: boolean
             {solo ? "Choose a project folder and tell your Project Lead what you want to build." : "Choose a project folder, then pick the agents that will build and review your changes."}
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            <button className="btn primary" autoFocus disabled={!!opening} onClick={() => onOpen("existing")}><FolderOpen size={16}/>{opening === "existing" ? "Opening…" : newCustomer ? "Start for free" : "Open project folder"}</button>
+            <button className="btn primary" autoFocus disabled={!!opening} onClick={() => onOpen("existing")}><FolderOpen size={16}/>{opening === "existing" ? "Opening…" : newCustomer ? "Start for free" : "Open Folder…"}</button>
             {!solo && <button className="text-sm text-fg-2 hover:text-fg" disabled={!!opening} onClick={() => onOpen("new")}>{opening === "new" ? "Opening…" : "Create a new project"}</button>}
           </div>
           {firstRun && window.shiproom?.openSample && <p className="mt-4 text-sm text-fg-2"><button className="underline" onClick={() => { void window.shiproom?.openSample?.().catch(() => dispatch({ type: "toast", text: "The sample project could not be opened.", kind: "error" })); }}>Explore a sample project</button> · No sign-in. Uses example tasks and reviews.</p>}
@@ -440,7 +435,7 @@ function Team({ heading, folder, opening, problem, onChangeFolder, preset, agent
           </div>
         </div>
         <div className="col-span-2 row-start-2"><RepositoryFacts folder={folder} /></div>
-        <button className="btn sm col-start-2 row-start-1" onClick={onChangeFolder} disabled={!!opening}>{opening ? <><Star /> Opening…</> : "Change project"}</button>
+        <button className="btn sm col-start-2 row-start-1" onClick={onChangeFolder} disabled={!!opening}>{opening ? <><Star /> Opening…</> : "Change folder"}</button>
       </header>
       {problem && <p className="mt-2 flex items-start gap-2 text-xs leading-[19px] text-risk" role="alert"><TriangleAlert size={13} className="mt-0.5 shrink-0" />{problem}</p>}
       <FolderDetails folder={folder} />

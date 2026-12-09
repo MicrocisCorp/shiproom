@@ -47,7 +47,6 @@
     "@shiproom/providers": "workspace:*",
     "@shiproom/screens": "workspace:*",
     "@shiproom/team-port": "workspace:*",
-    "electron-updater": "6.8.11",
     "posthog-node": "^6.4.2",
     "react": "catalog:",
     "react-dom": "catalog:"

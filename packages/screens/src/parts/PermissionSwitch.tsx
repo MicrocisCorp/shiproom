@@ -53,6 +53,7 @@ export function PermissionSwitch() {
     else if (e.key === "Tab") close();
   };
 
+  if (m.sessionParent && !m.checkout) return <span className="perm-button" title="Enable coding to edit project files"><Eye size={13} />Read only</span>;
   return (
     <span ref={root} className="perm-switch relative inline-flex">
       <button type="button" className={`perm-button ${level === "full" ? "risky" : ""}`} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}

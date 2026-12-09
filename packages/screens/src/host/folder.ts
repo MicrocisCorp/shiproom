@@ -27,7 +27,9 @@ export type AppearanceMode = "system" | "light" | "dark";
 export interface DictationEvent { id: string; type: "recording" | "partial" | "final" | "error"; text?: string; message?: string }
 export interface DesktopUpdate {installed:string; latest:string; required:boolean; reason:string; phase:"current"|"available"|"downloading"|"ready"|"restarting";percent:number;issue:string}
 declare global {
-  interface Window { shiproom?: { specifications?: {
+  interface Window { shiproom?: {
+    onOpenFolderRequested?: (listener: () => void) => () => void;
+    specifications?: {
     template(project: string, kind: string): Promise<string | null>;
     list(project: string): Promise<string[]>;
     read(project: string, path: string): Promise<import("@shiproom/protocol").SpecificationFile[]>;
@@ -36,7 +38,7 @@ declare global {
     read(): Promise<AppearanceMode>;
     set(mode: AppearanceMode): Promise<AppearanceMode>;
     listen(callback: (mode: AppearanceMode) => void): () => void;
-  }; billing?: (action: "logout" | "code" | "verify" | "start" | "status" | "buy" | "restore" | "portal" | "copy", input?: string) => Promise<{active:boolean; status:string; sandbox:boolean; legacy?:boolean; trialEndsAt?: number}>; dictation?: { control(action: "start" | "stop" | "cancel", id: string): Promise<void>; listen(fn: (event: DictationEvent) => void): () => void }; onNotification?: (callback: (target: { project: string; view: "briefing" | "plan" | "decisions" }) => void) => () => void; addProvider?: (name: string, command: string, args: string[]) => Promise<string | null>; verifyProvider?: () => Promise<void>; installProvider?: (id: string, source?: string) => Promise<void>; providerLogin?: (id: string) => Promise<void>; storeEdition?: boolean; codexHome?: string; platform: string; preview: boolean; openFolder?: (mode: OpenMode) => Promise<OpenResult>; open?: (target: string, base?: string) => Promise<"opened" | "missing" | "ambiguous" | "refused"> } }
+  }; billing?: (action: "logout" | "code" | "verify" | "start" | "status" | "buy" | "restore" | "portal" | "copy", input?: string) => Promise<{active:boolean; status:string; sandbox:boolean; legacy?:boolean; trialEndsAt?: number}>; dictation?: { control(action: "start" | "stop" | "cancel", id: string): Promise<void>; listen(fn: (event: DictationEvent) => void): () => void }; onNotification?: (callback: (target: { project: string; decision?: string; view: "briefing" | "plan" | "decisions" }) => void) => () => void; addProvider?: (name: string, command: string, args: string[]) => Promise<string | null>; verifyProvider?: () => Promise<void>; installProvider?: (id: string, source?: string) => Promise<void>; providerLogin?: (id: string) => Promise<void>; storeEdition?: boolean; codexHome?: string; platform: string; preview: boolean; openFolder?: (mode: OpenMode) => Promise<OpenResult>; open?: (target: string, base?: string) => Promise<"opened" | "missing" | "ambiguous" | "refused"> } }
 }
 
 const samples: Record<OpenMode, FolderScan> = {
