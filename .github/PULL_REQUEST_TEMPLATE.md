@@ -9,4 +9,4 @@
 ## Contributor terms
 
 - [ ] I have read the [contribution terms](https://github.com/MicrocisCorp/shiproom/blob/main/CONTRIBUTING.md#compensation-and-ownership). I understand that voluntary community contributions are unpaid and confer no equity, royalties, or revenue share.
-- [ ] I understand that Microcis requires a separate signed contributor assignment before merging outside contributions. This checkbox is an acknowledgment only.
+- [ ] I have authority to submit this PR. I agree to the copyright assignment and fallback commercial licence in the contribution terms for my original work in this PR and its revisions.
