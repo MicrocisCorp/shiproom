@@ -61,7 +61,7 @@ Community contributions are voluntary and unpaid. Submitting a contribution, or 
 
 Any paid engagement, bounty, or equity arrangement must be expressly agreed in a separate written agreement with an authorised representative of Microcis LLC before the work begins. These terms apply to voluntary community submissions and are subject to rights that cannot be waived under applicable law.
 
-Read these terms and acknowledge them in the description of each PR you open. By checking the contributor boxes and submitting the PR from your GitHub account, you agree to these terms for your original contribution and revisions to that PR. This completes the contributor paperwork.
+Read these terms and acknowledge them in the description of each PR you open. By checking the contributor boxes and submitting the PR from your GitHub account, you agree to these terms for your original contribution and revisions to that PR.
 
 You assign to Microcis LLC the copyright you own in your original contribution. Where that assignment is ineffective, you grant Microcis a perpetual, worldwide, irrevocable, royalty-free, nonexclusive licence to use, reproduce, modify, distribute, sublicense and sell the contribution, including in proprietary products. These terms cover only the material you contribute to this PR. Identify third-party material and its licence, and submit only what you have authority to contribute.
 
